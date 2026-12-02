@@ -4,8 +4,8 @@ go 1.26.0
 
 require (
 	github.com/lmittmann/tint v1.2.1
-	github.com/pb33f/go-yaml v0.1.1
-	github.com/pb33f/libopenapi v0.42.5
+	github.com/pb33f/go-yaml v0.2.0
+	github.com/pb33f/libopenapi v0.44.0
 	github.com/urfave/cli/v2 v2.27.7
 )
 
