@@ -98,7 +98,6 @@ import "github.com/sumup/sumup-go"
 - [type CreateReaderCheckoutRequestAffiliate](<#CreateReaderCheckoutRequestAffiliate>)
 - [type CreateReaderCheckoutRequestAffiliateTags](<#CreateReaderCheckoutRequestAffiliateTags>)
 - [type CreateReaderCheckoutRequestCardType](<#CreateReaderCheckoutRequestCardType>)
-- [type CreateReaderCheckoutRequestPaymentType](<#CreateReaderCheckoutRequestPaymentType>)
 - [type CreateReaderCheckoutRequestTotalAmount](<#CreateReaderCheckoutRequestTotalAmount>)
 - [type CreateReaderCheckoutResponse](<#CreateReaderCheckoutResponse>)
 - [type CreateReaderCheckoutResponseData](<#CreateReaderCheckoutResponseData>)
@@ -754,7 +753,7 @@ const (
 ```
 
 <a name="BasePerson"></a>
-## type [BasePerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L22-L80>)
+## type [BasePerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L21-L90>)
 
 Base schema for a Person associated with a Merchant. This can be a legal representative, business owner \(ultimate beneficial owner\), or an officer. A legal representative is the Person who registered the Merchant with SumUp. They should always have a \`user\_id\`.
 
@@ -767,11 +766,22 @@ type BasePerson struct {
     // is `state`, whereas in Chile it's `region`.
     // Whether an address is valid or not depends on whether the locally required fields are present. Fields not
     // supported in a country will be ignored.
+    // The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
+    // `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
+    // total. Addresses written with structured street fields are returned with both the structured fields and the
+    // composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+    //
+    // Locations don't support the structured street fields yet and reject them.
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
     Address *MerchantsAddress `json:"address,omitempty"`
-    // The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
-    // Format: date
-    Birthdate *datetime.Date `json:"birthdate,omitempty"`
+    // Object metadata of a Company or a Person, readable by all clients.
+    // Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
+    // left unchanged.
+    // The public Merchants API doesn't return the `business_explanation` Company attribute.
+    Attributes MerchantsAttributes `json:"attributes,omitempty"`
+    // The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM,
+    // or YYYY.
+    Birthdate *string `json:"birthdate,omitempty"`
     // Reflects the status of changes submitted through the `PATCH` endpoints for the Merchant or Persons. If some
     // changes have not been applied yet, the status will be `pending`. If all changes have been applied, the status
     // `done`.
@@ -823,7 +833,7 @@ type BasePerson struct {
 ```
 
 <a name="Branding"></a>
-## type [Branding](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L83-L108>)
+## type [Branding](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L93-L118>)
 
 Settings used to apply the Merchant's branding to email receipts, invoices, checkouts, and other products.
 
@@ -857,7 +867,7 @@ type Branding struct {
 ```
 
 <a name="BusinessProfile"></a>
-## type [BusinessProfile](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L111-L142>)
+## type [BusinessProfile](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L121-L159>)
 
 Business information about the merchant. This information will be visible to the merchant's customers.
 
@@ -868,6 +878,12 @@ type BusinessProfile struct {
     // is `state`, whereas in Chile it's `region`.
     // Whether an address is valid or not depends on whether the locally required fields are present. Fields not
     // supported in a country will be ignored.
+    // The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
+    // `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
+    // total. Addresses written with structured street fields are returned with both the structured fields and the
+    // composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+    //
+    // Locations don't support the structured street fields yet and reject them.
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
     Address *MerchantsAddress `json:"address,omitempty"`
     // Settings used to apply the Merchant's branding to email receipts, invoices, checkouts, and other products.
@@ -890,6 +906,7 @@ type BusinessProfile struct {
     // Max length: 16
     PhoneNumber *string `json:"phone_number,omitempty"`
     // The business's publicly available website.
+    // Format: uri
     // Min length: 1
     // Max length: 255
     Website *string `json:"website,omitempty"`
@@ -1965,7 +1982,7 @@ type CheckoutsUpdateParams = CheckoutUpdateRequest
 ```
 
 <a name="ClassicMerchantIdentifiers"></a>
-## type [ClassicMerchantIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L145-L150>)
+## type [ClassicMerchantIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L162-L167>)
 
 ClassicMerchantIdentifiers is a schema definition.
 
@@ -2148,7 +2165,7 @@ evt_123 members.updated
 </details>
 
 <a name="Company"></a>
-## type [Company](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L155-L190>)
+## type [Company](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L172-L209>)
 
 Information about the company or business. This is legal information that is used for verification.
 
@@ -2159,9 +2176,10 @@ type Company struct {
     // The company's primary address.
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
     Address *MerchantsAddress `json:"address,omitempty"`
-    // Object metadata which should only be writable for internal applications, and readable by all clients.
-    // **Warning**: Updating Attributes will overwrite the existing data. Make sure to always include the complete JSON
-    // object.
+    // Object metadata of a Company or a Person, readable by all clients.
+    // Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
+    // left unchanged.
+    // The public Merchants API doesn't return the `business_explanation` Company attribute.
     Attributes MerchantsAttributes `json:"attributes,omitempty"`
     // A list of country-specific company identifiers.
     Identifiers CompanyIdentifiers `json:"identifiers,omitempty"`
@@ -2187,6 +2205,7 @@ type Company struct {
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
     TradingAddress *MerchantsAddress `json:"trading_address,omitempty"`
     // HTTP(S) URL of the company's website.
+    // Format: uri
     // Min length: 1
     // Max length: 255
     Website *string `json:"website,omitempty"`
@@ -2194,7 +2213,7 @@ type Company struct {
 ```
 
 <a name="CompanyIdentifier"></a>
-## type [CompanyIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L194-L202>)
+## type [CompanyIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L213-L221>)
 
 CompanyIdentifier is a schema definition. Company identifier documentation: https://developer.sumup.com/tools/glossary/merchant#company-identifiers
 
@@ -2211,7 +2230,7 @@ type CompanyIdentifier struct {
 ```
 
 <a name="CompanyIdentifiers"></a>
-## type [CompanyIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L205>)
+## type [CompanyIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L224>)
 
 A list of country\-specific company identifiers.
 
@@ -2254,7 +2273,7 @@ type CreateReaderCheckoutErrorErrors struct {
 ```
 
 <a name="CreateReaderCheckoutRequest"></a>
-## type [CreateReaderCheckoutRequest](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L36-L90>)
+## type [CreateReaderCheckoutRequest](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L36-L84>)
 
 Payment details for a Reader Checkout.
 
@@ -2281,12 +2300,6 @@ type CreateReaderCheckoutRequest struct {
     // Otherwise, the checkout will be rejected.
     // Min: 1
     Installments *nullable.Field[int] `json:"installments,omitempty"`
-    // The payment method type for the transaction. Defaults to `card`.
-    //
-    // Use `pix` to initiate a Pix QR-code payment flow on the device.
-    // Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-    // Default: card
-    PaymentType *CreateReaderCheckoutRequestPaymentType `json:"payment_type,omitempty"`
     // Webhook URL to which the payment result will be sent.
     // It must be a HTTPS url.
     // Format: uri
@@ -2317,7 +2330,7 @@ type CreateReaderCheckoutRequest struct {
 ```
 
 <a name="CreateReaderCheckoutRequestAADE"></a>
-## type [CreateReaderCheckoutRequestAADE](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L96-L103>)
+## type [CreateReaderCheckoutRequestAADE](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L90-L97>)
 
 Optional object containing data for transactions from ERP integrators in Greece that comply with the AADE 1155 protocol. When such regulatory/business requirements apply, this object must be provided and contains the data needed to validate the transaction with the AADE signature provider.
 
@@ -2333,7 +2346,7 @@ type CreateReaderCheckoutRequestAADE struct {
 ```
 
 <a name="CreateReaderCheckoutRequestAffiliate"></a>
-## type [CreateReaderCheckoutRequestAffiliate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L107-L120>)
+## type [CreateReaderCheckoutRequestAffiliate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L101-L114>)
 
 Optional affiliate metadata associated with the checkout's payment. Provide both \`app\_id\` and \`key\` when including this object.
 
@@ -2355,7 +2368,7 @@ type CreateReaderCheckoutRequestAffiliate struct {
 ```
 
 <a name="CreateReaderCheckoutRequestAffiliateTags"></a>
-## type [CreateReaderCheckoutRequestAffiliateTags](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L123>)
+## type [CreateReaderCheckoutRequestAffiliateTags](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L117>)
 
 Optional key\-value metadata associated with the transaction.
 
@@ -2364,7 +2377,7 @@ type CreateReaderCheckoutRequestAffiliateTags map[string]any
 ```
 
 <a name="CreateReaderCheckoutRequestCardType"></a>
-## type [CreateReaderCheckoutRequestCardType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L127>)
+## type [CreateReaderCheckoutRequestCardType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L121>)
 
 The card type of the card used for the transaction. It is required only for some countries \(e.g: Brazil\).
 
@@ -2381,30 +2394,8 @@ const (
 )
 ```
 
-<a name="CreateReaderCheckoutRequestPaymentType"></a>
-## type [CreateReaderCheckoutRequestPaymentType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L140>)
-
-The payment method type for the transaction. Defaults to \`card\`.
-
-Use \`pix\` to initiate a Pix QR\-code payment flow on the device. Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-
-Default: card
-
-```go
-type CreateReaderCheckoutRequestPaymentType string
-```
-
-<a name="CreateReaderCheckoutRequestPaymentTypeCard"></a>
-
-```go
-const (
-    CreateReaderCheckoutRequestPaymentTypeCard CreateReaderCheckoutRequestPaymentType = "card"
-    CreateReaderCheckoutRequestPaymentTypePix  CreateReaderCheckoutRequestPaymentType = "pix"
-)
-```
-
 <a name="CreateReaderCheckoutRequestTotalAmount"></a>
-## type [CreateReaderCheckoutRequestTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L151-L157>)
+## type [CreateReaderCheckoutRequestTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L132-L138>)
 
 Amount to charge in minor units. Use the decimal places for the currency. CLP, COP, and HUF use zero decimal places.
 
@@ -2421,7 +2412,7 @@ type CreateReaderCheckoutRequestTotalAmount struct {
 ```
 
 <a name="CreateReaderCheckoutResponse"></a>
-## type [CreateReaderCheckoutResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L160-L162>)
+## type [CreateReaderCheckoutResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L141-L143>)
 
 CreateReaderCheckoutResponse is a schema definition.
 
@@ -2432,7 +2423,7 @@ type CreateReaderCheckoutResponse struct {
 ```
 
 <a name="CreateReaderCheckoutResponseData"></a>
-## type [CreateReaderCheckoutResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L165-L171>)
+## type [CreateReaderCheckoutResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L146-L152>)
 
 CreateReaderCheckoutResponseData is a schema definition.
 
@@ -2447,7 +2438,7 @@ type CreateReaderCheckoutResponseData struct {
 ```
 
 <a name="CreateReaderCheckoutUnprocessableEntity"></a>
-## type [CreateReaderCheckoutUnprocessableEntity](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L174-L176>)
+## type [CreateReaderCheckoutUnprocessableEntity](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L155-L157>)
 
 Unprocessable entity
 
@@ -2458,7 +2449,7 @@ type CreateReaderCheckoutUnprocessableEntity struct {
 ```
 
 <a name="CreateReaderCheckoutUnprocessableEntity.Error"></a>
-### func \(\*CreateReaderCheckoutUnprocessableEntity\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L181>)
+### func \(\*CreateReaderCheckoutUnprocessableEntity\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L162>)
 
 ```go
 func (e *CreateReaderCheckoutUnprocessableEntity) Error() string
@@ -2467,7 +2458,7 @@ func (e *CreateReaderCheckoutUnprocessableEntity) Error() string
 
 
 <a name="CreateReaderCheckoutUnprocessableEntityErrors"></a>
-## type [CreateReaderCheckoutUnprocessableEntityErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L179>)
+## type [CreateReaderCheckoutUnprocessableEntityErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L160>)
 
 CreateReaderCheckoutUnprocessableEntityErrors is a schema definition.
 
@@ -2476,7 +2467,7 @@ type CreateReaderCheckoutUnprocessableEntityErrors map[string]any
 ```
 
 <a name="CreateReaderTerminateError"></a>
-## type [CreateReaderTerminateError](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L188-L190>)
+## type [CreateReaderTerminateError](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L169-L171>)
 
 Error description
 
@@ -2487,7 +2478,7 @@ type CreateReaderTerminateError struct {
 ```
 
 <a name="CreateReaderTerminateError.Error"></a>
-### func \(\*CreateReaderTerminateError\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L200>)
+### func \(\*CreateReaderTerminateError\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L181>)
 
 ```go
 func (e *CreateReaderTerminateError) Error() string
@@ -2496,7 +2487,7 @@ func (e *CreateReaderTerminateError) Error() string
 
 
 <a name="CreateReaderTerminateErrorErrors"></a>
-## type [CreateReaderTerminateErrorErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L193-L198>)
+## type [CreateReaderTerminateErrorErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L174-L179>)
 
 CreateReaderTerminateErrorErrors is a schema definition.
 
@@ -2510,7 +2501,7 @@ type CreateReaderTerminateErrorErrors struct {
 ```
 
 <a name="CreateReaderTerminateUnprocessableEntity"></a>
-## type [CreateReaderTerminateUnprocessableEntity](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L207-L209>)
+## type [CreateReaderTerminateUnprocessableEntity](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L188-L190>)
 
 Unprocessable entity
 
@@ -2521,7 +2512,7 @@ type CreateReaderTerminateUnprocessableEntity struct {
 ```
 
 <a name="CreateReaderTerminateUnprocessableEntity.Error"></a>
-### func \(\*CreateReaderTerminateUnprocessableEntity\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L214>)
+### func \(\*CreateReaderTerminateUnprocessableEntity\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L195>)
 
 ```go
 func (e *CreateReaderTerminateUnprocessableEntity) Error() string
@@ -2530,7 +2521,7 @@ func (e *CreateReaderTerminateUnprocessableEntity) Error() string
 
 
 <a name="CreateReaderTerminateUnprocessableEntityErrors"></a>
-## type [CreateReaderTerminateUnprocessableEntityErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L212>)
+## type [CreateReaderTerminateUnprocessableEntityErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L193>)
 
 CreateReaderTerminateUnprocessableEntityErrors is a schema definition.
 
@@ -3601,7 +3592,7 @@ type FinancialPayouts []FinancialPayout
 ```
 
 <a name="GetReaderCheckoutResponse"></a>
-## type [GetReaderCheckoutResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L221-L223>)
+## type [GetReaderCheckoutResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L202-L204>)
 
 GetReaderCheckoutResponse is a schema definition.
 
@@ -3612,7 +3603,7 @@ type GetReaderCheckoutResponse struct {
 ```
 
 <a name="GetReaderCheckoutResponseData"></a>
-## type [GetReaderCheckoutResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L226-L259>)
+## type [GetReaderCheckoutResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L207-L240>)
 
 GetReaderCheckoutResponseData is a schema definition.
 
@@ -3654,7 +3645,7 @@ type GetReaderCheckoutResponseData struct {
 ```
 
 <a name="GetReaderCheckoutResponseDataCardType"></a>
-## type [GetReaderCheckoutResponseDataCardType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L262>)
+## type [GetReaderCheckoutResponseDataCardType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L243>)
 
 Type of the card, or null when no card type was specified.
 
@@ -3672,7 +3663,7 @@ const (
 ```
 
 <a name="GetReaderCheckoutResponseDataPaymentType"></a>
-## type [GetReaderCheckoutResponseDataPaymentType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L270>)
+## type [GetReaderCheckoutResponseDataPaymentType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L251>)
 
 Type of the payment. Required for some countries
 
@@ -3685,12 +3676,11 @@ type GetReaderCheckoutResponseDataPaymentType string
 ```go
 const (
     GetReaderCheckoutResponseDataPaymentTypeCard GetReaderCheckoutResponseDataPaymentType = "card"
-    GetReaderCheckoutResponseDataPaymentTypePix  GetReaderCheckoutResponseDataPaymentType = "pix"
 )
 ```
 
 <a name="GetReaderCheckoutResponseDataStatus"></a>
-## type [GetReaderCheckoutResponseDataStatus](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L278>)
+## type [GetReaderCheckoutResponseDataStatus](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L258>)
 
 Current status of the checkout
 
@@ -3710,7 +3700,7 @@ const (
 ```
 
 <a name="GetReaderCheckoutResponseDataTotalAmount"></a>
-## type [GetReaderCheckoutResponseDataTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L291-L297>)
+## type [GetReaderCheckoutResponseDataTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L271-L277>)
 
 The checkout amount. The value uses two decimal places, even for currencies such as CLP that use zero decimal places in the create request.
 
@@ -3813,7 +3803,7 @@ type Link struct {
 ```
 
 <a name="ListPersonsResponseBody"></a>
-## type [ListPersonsResponseBody](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L208-L210>)
+## type [ListPersonsResponseBody](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L227-L229>)
 
 ListPersonsResponseBody is a schema definition.
 
@@ -4377,7 +4367,7 @@ type MembershipsListResponse struct {
 ```
 
 <a name="Merchant"></a>
-## type [Merchant](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L214-L285>)
+## type [Merchant](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L233-L304>)
 
 Merchant is a schema definition. Merchant documentation: https://developer.sumup.com/tools/glossary/merchant
 
@@ -4457,15 +4447,25 @@ type Merchant struct {
 ```
 
 <a name="MerchantsAddress"></a>
-## type [MerchantsAddress](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L293-L354>)
+## type [MerchantsAddress](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L318-L395>)
 
-An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, \`city\` is \`post\_town\`. In the United States, the top\-level administrative unit used in addresses is \`state\`, whereas in Chile it's \`region\`. Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored. Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
+An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, \`city\` is \`post\_town\`. In the United States, the top\-level administrative unit used in addresses is \`state\`, whereas in Chile it's \`region\`. Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored. The street can be given either as free\-form \`street\_address\` lines or as structured \`street\_name\`, \`building\_number\` and \`additional\_address\_lines\`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed \`street\_address\`. Addresses written with only \`street\_address\` are returned without structured fields.
+
+Locations don't support the structured street fields yet and reject them. Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 
 ```go
 type MerchantsAddress struct {
+    // Further street lines after the street name and building number, for example an apartment. At most one line
+    // is supported.
+    // Max items: 1
+    AdditionalAddressLines []string `json:"additional_address_lines,omitempty"`
     // In Spain, an autonomous community is the first sub-national level of political and administrative division.
     // Max length: 60
     AutonomousCommunity *string `json:"autonomous_community,omitempty"`
+    // The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`
+    // for addresses without a number. Requires `street_name`.
+    // Max length: 10
+    BuildingNumber *string `json:"building_number,omitempty"`
     // The city of the address.
     // Max length: 60
     City *string `json:"city,omitempty"`
@@ -4491,6 +4491,9 @@ type MerchantsAddress struct {
     // A postal address in Ireland.
     // Max length: 10
     Eircode *string `json:"eircode,omitempty"`
+    // A locality represents a suburb or locality as used in postal addresses in Australia.
+    // Max length: 60
+    Locality *string `json:"locality,omitempty"`
     // A municipality is usually a single administrative division having corporate status and powers of self-government or
     // jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as
     // Colombia.
@@ -4520,6 +4523,11 @@ type MerchantsAddress struct {
     // Min items: 1
     // Max items: 2
     StreetAddress []string `json:"street_address,omitempty"`
+    // The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is
+    // set. Together with the building number and separator, the composed street line must fit the 100 character database
+    // column.
+    // Max length: 88
+    StreetName *string `json:"street_name,omitempty"`
     // A US system of postal codes used by the United States Postal Service (USPS).
     // Max length: 10
     ZipCode *string `json:"zip_code,omitempty"`
@@ -4527,16 +4535,16 @@ type MerchantsAddress struct {
 ```
 
 <a name="MerchantsAttributes"></a>
-## type [MerchantsAttributes](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L359>)
+## type [MerchantsAttributes](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L401>)
 
-Object metadata which should only be writable for internal applications, and readable by all clients. \*\*Warning\*\*: Updating Attributes will overwrite the existing data. Make sure to always include the complete JSON object.
+Object metadata of a Company or a Person, readable by all clients. Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged. The public Merchants API doesn't return the \`business\_explanation\` Company attribute.
 
 ```go
 type MerchantsAttributes map[string]any
 ```
 
 <a name="MerchantsClient"></a>
-## type [MerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L469-L471>)
+## type [MerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L522-L524>)
 
 MerchantsClient provides access to the Merchants API.
 
@@ -4549,7 +4557,7 @@ type MerchantsClient struct {
 ```
 
 <a name="NewMerchantsClient"></a>
-### func [NewMerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L473>)
+### func [NewMerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L526>)
 
 ```go
 func NewMerchantsClient(c *client.Client) *MerchantsClient
@@ -4558,7 +4566,7 @@ func NewMerchantsClient(c *client.Client) *MerchantsClient
 
 
 <a name="MerchantsClient.Get"></a>
-### func \(\*MerchantsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L508>)
+### func \(\*MerchantsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L561>)
 
 ```go
 func (c *MerchantsClient) Get(ctx context.Context, merchantCode string) (*Merchant, error)
@@ -4567,7 +4575,7 @@ func (c *MerchantsClient) Get(ctx context.Context, merchantCode string) (*Mercha
 Returns a Merchant for a valid Merchant code. Merchant documentation: https://developer.sumup.com/tools/models/merchant
 
 <a name="MerchantsClient.GetPerson"></a>
-### func \(\*MerchantsClient\) [GetPerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L537>)
+### func \(\*MerchantsClient\) [GetPerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L590>)
 
 ```go
 func (c *MerchantsClient) GetPerson(ctx context.Context, merchantCode string, personID string) (*Person, error)
@@ -4576,7 +4584,7 @@ func (c *MerchantsClient) GetPerson(ctx context.Context, merchantCode string, pe
 Returns a single Person related to a Merchant. Persons documentation: https://developer.sumup.com/tools/models/merchant#persons
 
 <a name="MerchantsClient.ListPersons"></a>
-### func \(\*MerchantsClient\) [ListPersons](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L479>)
+### func \(\*MerchantsClient\) [ListPersons](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L532>)
 
 ```go
 func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) (*ListPersonsResponseBody, error)
@@ -4585,7 +4593,7 @@ func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) 
 Returns the Persons related to a Merchant. Persons documentation: https://developer.sumup.com/tools/models/merchant#persons
 
 <a name="MerchantsPersonalIdentifier"></a>
-## type [MerchantsPersonalIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L362-L370>)
+## type [MerchantsPersonalIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L404-L412>)
 
 MerchantsPersonalIdentifier is a schema definition.
 
@@ -4602,7 +4610,7 @@ type MerchantsPersonalIdentifier struct {
 ```
 
 <a name="MerchantsPersonalIdentifiers"></a>
-## type [MerchantsPersonalIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L375>)
+## type [MerchantsPersonalIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L417>)
 
 A list of country\-specific personal identifiers.
 
@@ -4613,7 +4621,7 @@ type MerchantsPersonalIdentifiers []MerchantsPersonalIdentifier
 ```
 
 <a name="Meta"></a>
-## type [Meta](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L382>)
+## type [Meta](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L424>)
 
 A set of key\-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
 
@@ -4731,7 +4739,7 @@ const (
 ```
 
 <a name="Ownership"></a>
-## type [Ownership](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L385-L392>)
+## type [Ownership](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L427-L434>)
 
 Ownership is a schema definition.
 
@@ -4972,7 +4980,7 @@ type Permissions struct {
 ```
 
 <a name="Person"></a>
-## type [Person](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L395-L453>)
+## type [Person](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L437-L506>)
 
 Person is a schema definition.
 
@@ -4983,11 +4991,22 @@ type Person struct {
     // is `state`, whereas in Chile it's `region`.
     // Whether an address is valid or not depends on whether the locally required fields are present. Fields not
     // supported in a country will be ignored.
+    // The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
+    // `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
+    // total. Addresses written with structured street fields are returned with both the structured fields and the
+    // composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+    //
+    // Locations don't support the structured street fields yet and reject them.
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
     Address *MerchantsAddress `json:"address,omitempty"`
-    // The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
-    // Format: date
-    Birthdate *datetime.Date `json:"birthdate,omitempty"`
+    // Object metadata of a Company or a Person, readable by all clients.
+    // Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
+    // left unchanged.
+    // The public Merchants API doesn't return the `business_explanation` Company attribute.
+    Attributes MerchantsAttributes `json:"attributes,omitempty"`
+    // The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM,
+    // or YYYY.
+    Birthdate *string `json:"birthdate,omitempty"`
     // Reflects the status of changes submitted through the `PATCH` endpoints for the Merchant or Persons. If some
     // changes have not been applied yet, the status will be `pending`. If all changes have been applied, the status
     // `done`.
@@ -5330,7 +5349,7 @@ type Reader struct {
 ```
 
 <a name="ReaderCheckoutsClient"></a>
-## type [ReaderCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L304-L306>)
+## type [ReaderCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L284-L286>)
 
 ReaderCheckoutsClient provides access to the ReaderCheckouts API.
 
@@ -5343,7 +5362,7 @@ type ReaderCheckoutsClient struct {
 ```
 
 <a name="NewReaderCheckoutsClient"></a>
-### func [NewReaderCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L308>)
+### func [NewReaderCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L288>)
 
 ```go
 func NewReaderCheckoutsClient(c *client.Client) *ReaderCheckoutsClient
@@ -5352,7 +5371,7 @@ func NewReaderCheckoutsClient(c *client.Client) *ReaderCheckoutsClient
 
 
 <a name="ReaderCheckoutsClient.Create"></a>
-### func \(\*ReaderCheckoutsClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L370>)
+### func \(\*ReaderCheckoutsClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L350>)
 
 ```go
 func (c *ReaderCheckoutsClient) Create(ctx context.Context, merchantCode string, readerID string, body ReaderCheckoutsCreateParams) (*CreateReaderCheckoutResponse, error)
@@ -5369,7 +5388,7 @@ There are some caveats when using this endpoint: \* The target device must be on
 Optionally include an \`affiliate\` object to attach integrator metadata to the payment. Provide both \`app\_id\` and \`key\` when including this object.
 
 <a name="ReaderCheckoutsClient.Get"></a>
-### func \(\*ReaderCheckoutsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L407>)
+### func \(\*ReaderCheckoutsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L387>)
 
 ```go
 func (c *ReaderCheckoutsClient) Get(ctx context.Context, merchantCode string, readerID string, checkoutID string) (*GetReaderCheckoutResponse, error)
@@ -5378,7 +5397,7 @@ func (c *ReaderCheckoutsClient) Get(ctx context.Context, merchantCode string, re
 Get a Checkout for a Reader.
 
 <a name="ReaderCheckoutsClient.Terminate"></a>
-### func \(\*ReaderCheckoutsClient\) [Terminate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L326>)
+### func \(\*ReaderCheckoutsClient\) [Terminate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L306>)
 
 ```go
 func (c *ReaderCheckoutsClient) Terminate(ctx context.Context, merchantCode string, readerID string) error
@@ -5395,7 +5414,7 @@ If a transaction is successfully terminated and \`return\_url\` was provided on 
 \*\*Note\*\*: If the target device is a Solo, it must be in version 3.3.28.0 or higher.
 
 <a name="ReaderCheckoutsCreateParams"></a>
-## type [ReaderCheckoutsCreateParams](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L299>)
+## type [ReaderCheckoutsCreateParams](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L279>)
 
 
 
@@ -7043,13 +7062,17 @@ type SalesActivityCurrency struct {
 ```
 
 <a name="SalesClient"></a>
-## type [SalesClient](<https://github.com/sumup/sumup-go/blob/main/sales.go#L983-L985>)
+## type [SalesClient](<https://github.com/sumup/sumup-go/blob/main/sales.go#L987-L989>)
 
 SalesClient provides access to the Sales API.
 
 Read a merchant's fully\-paid, closed sales, including item lines, taxes, discounts, and payments.
 
 List sales to retrieve full \`Sale\` objects, or search by date, payment status, and sales channel to retrieve summaries. Use a summary's \`id\` to get the full sale.
+
+### For integration patterns, authentication, sync, and how the Sales API relates to other SumUp APIs, see the
+
+\[Sales API integrator guide\]\(https://developer.sumup.com/tools/sales-api-guide/\).
 
 Amounts are expressed in minor units according to each sale's \`currency.scale\`.
 
@@ -7062,7 +7085,7 @@ type SalesClient struct {
 ```
 
 <a name="NewSalesClient"></a>
-### func [NewSalesClient](<https://github.com/sumup/sumup-go/blob/main/sales.go#L987>)
+### func [NewSalesClient](<https://github.com/sumup/sumup-go/blob/main/sales.go#L991>)
 
 ```go
 func NewSalesClient(c *client.Client) *SalesClient
@@ -7071,7 +7094,7 @@ func NewSalesClient(c *client.Client) *SalesClient
 
 
 <a name="SalesClient.Get"></a>
-### func \(\*SalesClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/sales.go#L1077>)
+### func \(\*SalesClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/sales.go#L1081>)
 
 ```go
 func (c *SalesClient) Get(ctx context.Context, merchantCode string, saleID string) (*Sale, error)
@@ -7080,7 +7103,7 @@ func (c *SalesClient) Get(ctx context.Context, merchantCode string, saleID strin
 Returns \`Sale\` for \`sale\_id\`, including item lines and \`payments\[\]\`. Non\-finalised sales are never returned; only fully\-paid sales.
 
 <a name="SalesClient.List"></a>
-### func \(\*SalesClient\) [List](<https://github.com/sumup/sumup-go/blob/main/sales.go#L1039>)
+### func \(\*SalesClient\) [List](<https://github.com/sumup/sumup-go/blob/main/sales.go#L1043>)
 
 ```go
 func (c *SalesClient) List(ctx context.Context, merchantCode string, params SalesListParams) (*SalePage, error)
@@ -7091,7 +7114,7 @@ Returns a paginated list of \`Sale\` objects. Results are sorted \*\*newest firs
 Covers the merchant’s \*\*last two years\*\* of sales. Non\-finalised sales are never returned; only fully\-paid sales. Use \`POST /sales/search\` for filtered queries.
 
 <a name="SalesClient.Search"></a>
-### func \(\*SalesClient\) [Search](<https://github.com/sumup/sumup-go/blob/main/sales.go#L998>)
+### func \(\*SalesClient\) [Search](<https://github.com/sumup/sumup-go/blob/main/sales.go#L1002>)
 
 ```go
 func (c *SalesClient) Search(ctx context.Context, merchantCode string, body SalesSearchParams) (*SaleSearchResponse, error)
@@ -7445,7 +7468,7 @@ const (
 ```
 
 <a name="Timestamps"></a>
-## type [Timestamps](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L456-L464>)
+## type [Timestamps](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L509-L517>)
 
 Timestamps is a schema definition.
 
