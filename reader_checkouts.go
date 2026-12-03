@@ -55,12 +55,6 @@ type CreateReaderCheckoutRequest struct {
 	// Otherwise, the checkout will be rejected.
 	// Min: 1
 	Installments *nullable.Field[int] `json:"installments,omitempty"`
-	// The payment method type for the transaction. Defaults to `card`.
-	//
-	// Use `pix` to initiate a Pix QR-code payment flow on the device.
-	// Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-	// Default: card
-	PaymentType *CreateReaderCheckoutRequestPaymentType `json:"payment_type,omitempty"`
 	// Webhook URL to which the payment result will be sent.
 	// It must be a HTTPS url.
 	// Format: uri
@@ -129,19 +123,6 @@ type CreateReaderCheckoutRequestCardType string
 const (
 	CreateReaderCheckoutRequestCardTypeCredit CreateReaderCheckoutRequestCardType = "credit"
 	CreateReaderCheckoutRequestCardTypeDebit  CreateReaderCheckoutRequestCardType = "debit"
-)
-
-// The payment method type for the transaction. Defaults to `card`.
-//
-// Use `pix` to initiate a Pix QR-code payment flow on the device.
-// Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-//
-// Default: card
-type CreateReaderCheckoutRequestPaymentType string
-
-const (
-	CreateReaderCheckoutRequestPaymentTypeCard CreateReaderCheckoutRequestPaymentType = "card"
-	CreateReaderCheckoutRequestPaymentTypePix  CreateReaderCheckoutRequestPaymentType = "pix"
 )
 
 // Amount to charge in minor units. Use the decimal places for the currency.
@@ -271,7 +252,6 @@ type GetReaderCheckoutResponseDataPaymentType string
 
 const (
 	GetReaderCheckoutResponseDataPaymentTypeCard GetReaderCheckoutResponseDataPaymentType = "card"
-	GetReaderCheckoutResponseDataPaymentTypePix  GetReaderCheckoutResponseDataPaymentType = "pix"
 )
 
 // Current status of the checkout

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/sumup/sumup-go/client"
-	"github.com/sumup/sumup-go/datetime"
 	"github.com/sumup/sumup-go/nullable"
 )
 
@@ -25,11 +24,22 @@ type BasePerson struct {
 	// is `state`, whereas in Chile it's `region`.
 	// Whether an address is valid or not depends on whether the locally required fields are present. Fields not
 	// supported in a country will be ignored.
+	// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
+	// `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
+	// total. Addresses written with structured street fields are returned with both the structured fields and the
+	// composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+	//
+	// Locations don't support the structured street fields yet and reject them.
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	Address *MerchantsAddress `json:"address,omitempty"`
-	// The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
-	// Format: date
-	Birthdate *datetime.Date `json:"birthdate,omitempty"`
+	// Object metadata of a Company or a Person, readable by all clients.
+	// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
+	// left unchanged.
+	// The public Merchants API doesn't return the `business_explanation` Company attribute.
+	Attributes MerchantsAttributes `json:"attributes,omitempty"`
+	// The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM,
+	// or YYYY.
+	Birthdate *string `json:"birthdate,omitempty"`
 	// Reflects the status of changes submitted through the `PATCH` endpoints for the Merchant or Persons. If some
 	// changes have not been applied yet, the status will be `pending`. If all changes have been applied, the status
 	// `done`.
@@ -114,6 +124,12 @@ type BusinessProfile struct {
 	// is `state`, whereas in Chile it's `region`.
 	// Whether an address is valid or not depends on whether the locally required fields are present. Fields not
 	// supported in a country will be ignored.
+	// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
+	// `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
+	// total. Addresses written with structured street fields are returned with both the structured fields and the
+	// composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+	//
+	// Locations don't support the structured street fields yet and reject them.
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	Address *MerchantsAddress `json:"address,omitempty"`
 	// Settings used to apply the Merchant's branding to email receipts, invoices, checkouts, and other products.
@@ -136,6 +152,7 @@ type BusinessProfile struct {
 	// Max length: 16
 	PhoneNumber *string `json:"phone_number,omitempty"`
 	// The business's publicly available website.
+	// Format: uri
 	// Min length: 1
 	// Max length: 255
 	Website *string `json:"website,omitempty"`
@@ -156,9 +173,10 @@ type Company struct {
 	// The company's primary address.
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	Address *MerchantsAddress `json:"address,omitempty"`
-	// Object metadata which should only be writable for internal applications, and readable by all clients.
-	// **Warning**: Updating Attributes will overwrite the existing data. Make sure to always include the complete JSON
-	// object.
+	// Object metadata of a Company or a Person, readable by all clients.
+	// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
+	// left unchanged.
+	// The public Merchants API doesn't return the `business_explanation` Company attribute.
 	Attributes MerchantsAttributes `json:"attributes,omitempty"`
 	// A list of country-specific company identifiers.
 	Identifiers CompanyIdentifiers `json:"identifiers,omitempty"`
@@ -184,6 +202,7 @@ type Company struct {
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	TradingAddress *MerchantsAddress `json:"trading_address,omitempty"`
 	// HTTP(S) URL of the company's website.
+	// Format: uri
 	// Min length: 1
 	// Max length: 255
 	Website *string `json:"website,omitempty"`
@@ -289,11 +308,25 @@ type Merchant struct {
 // is `state`, whereas in Chile it's `region`.
 // Whether an address is valid or not depends on whether the locally required fields are present. Fields not
 // supported in a country will be ignored.
+// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
+// `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
+// total. Addresses written with structured street fields are returned with both the structured fields and the
+// composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+//
+// Locations don't support the structured street fields yet and reject them.
 // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 type MerchantsAddress struct {
+	// Further street lines after the street name and building number, for example an apartment. At most one line
+	// is supported.
+	// Max items: 1
+	AdditionalAddressLines []string `json:"additional_address_lines,omitempty"`
 	// In Spain, an autonomous community is the first sub-national level of political and administrative division.
 	// Max length: 60
 	AutonomousCommunity *string `json:"autonomous_community,omitempty"`
+	// The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`
+	// for addresses without a number. Requires `street_name`.
+	// Max length: 10
+	BuildingNumber *string `json:"building_number,omitempty"`
 	// The city of the address.
 	// Max length: 60
 	City *string `json:"city,omitempty"`
@@ -319,6 +352,9 @@ type MerchantsAddress struct {
 	// A postal address in Ireland.
 	// Max length: 10
 	Eircode *string `json:"eircode,omitempty"`
+	// A locality represents a suburb or locality as used in postal addresses in Australia.
+	// Max length: 60
+	Locality *string `json:"locality,omitempty"`
 	// A municipality is usually a single administrative division having corporate status and powers of self-government or
 	// jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as
 	// Colombia.
@@ -348,14 +384,20 @@ type MerchantsAddress struct {
 	// Min items: 1
 	// Max items: 2
 	StreetAddress []string `json:"street_address,omitempty"`
+	// The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is
+	// set. Together with the building number and separator, the composed street line must fit the 100 character database
+	// column.
+	// Max length: 88
+	StreetName *string `json:"street_name,omitempty"`
 	// A US system of postal codes used by the United States Postal Service (USPS).
 	// Max length: 10
 	ZipCode *string `json:"zip_code,omitempty"`
 }
 
-// Object metadata which should only be writable for internal applications, and readable by all clients.
-// **Warning**: Updating Attributes will overwrite the existing data. Make sure to always include the complete JSON
-// object.
+// Object metadata of a Company or a Person, readable by all clients.
+// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
+// left unchanged.
+// The public Merchants API doesn't return the `business_explanation` Company attribute.
 type MerchantsAttributes map[string]any
 
 // MerchantsPersonalIdentifier is a schema definition.
@@ -398,11 +440,22 @@ type Person struct {
 	// is `state`, whereas in Chile it's `region`.
 	// Whether an address is valid or not depends on whether the locally required fields are present. Fields not
 	// supported in a country will be ignored.
+	// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
+	// `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
+	// total. Addresses written with structured street fields are returned with both the structured fields and the
+	// composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+	//
+	// Locations don't support the structured street fields yet and reject them.
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	Address *MerchantsAddress `json:"address,omitempty"`
-	// The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
-	// Format: date
-	Birthdate *datetime.Date `json:"birthdate,omitempty"`
+	// Object metadata of a Company or a Person, readable by all clients.
+	// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
+	// left unchanged.
+	// The public Merchants API doesn't return the `business_explanation` Company attribute.
+	Attributes MerchantsAttributes `json:"attributes,omitempty"`
+	// The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM,
+	// or YYYY.
+	Birthdate *string `json:"birthdate,omitempty"`
 	// Reflects the status of changes submitted through the `PATCH` endpoints for the Merchant or Persons. If some
 	// changes have not been applied yet, the status will be `pending`. If all changes have been applied, the status
 	// `done`.
