@@ -152,7 +152,6 @@ type BusinessProfile struct {
 	// Max length: 16
 	PhoneNumber *string `json:"phone_number,omitempty"`
 	// The business's publicly available website.
-	// Format: uri
 	// Min length: 1
 	// Max length: 255
 	Website *string `json:"website,omitempty"`

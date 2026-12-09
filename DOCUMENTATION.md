@@ -870,7 +870,7 @@ type Branding struct {
 ```
 
 <a name="BusinessProfile"></a>
-## type [BusinessProfile](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L121-L159>)
+## type [BusinessProfile](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L121-L158>)
 
 Business information about the merchant. This information will be visible to the merchant's customers.
 
@@ -909,7 +909,6 @@ type BusinessProfile struct {
     // Max length: 16
     PhoneNumber *string `json:"phone_number,omitempty"`
     // The business's publicly available website.
-    // Format: uri
     // Min length: 1
     // Max length: 255
     Website *string `json:"website,omitempty"`
@@ -1985,7 +1984,7 @@ type CheckoutsUpdateParams = CheckoutUpdateRequest
 ```
 
 <a name="ClassicMerchantIdentifiers"></a>
-## type [ClassicMerchantIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L162-L167>)
+## type [ClassicMerchantIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L161-L166>)
 
 ClassicMerchantIdentifiers is a schema definition.
 
@@ -2168,7 +2167,7 @@ evt_123 members.updated
 </details>
 
 <a name="Company"></a>
-## type [Company](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L172-L209>)
+## type [Company](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L171-L208>)
 
 Information about the company or business. This is legal information that is used for verification.
 
@@ -2216,7 +2215,7 @@ type Company struct {
 ```
 
 <a name="CompanyIdentifier"></a>
-## type [CompanyIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L213-L221>)
+## type [CompanyIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L212-L220>)
 
 CompanyIdentifier is a schema definition. Company identifier documentation: https://developer.sumup.com/tools/glossary/merchant#company-identifiers
 
@@ -2233,7 +2232,7 @@ type CompanyIdentifier struct {
 ```
 
 <a name="CompanyIdentifiers"></a>
-## type [CompanyIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L224>)
+## type [CompanyIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L223>)
 
 A list of country\-specific company identifiers.
 
@@ -3859,7 +3858,7 @@ type Link struct {
 ```
 
 <a name="ListPersonsResponseBody"></a>
-## type [ListPersonsResponseBody](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L227-L229>)
+## type [ListPersonsResponseBody](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L226-L228>)
 
 ListPersonsResponseBody is a schema definition.
 
@@ -4423,7 +4422,7 @@ type MembershipsListResponse struct {
 ```
 
 <a name="Merchant"></a>
-## type [Merchant](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L233-L304>)
+## type [Merchant](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L232-L303>)
 
 Merchant is a schema definition. Merchant documentation: https://developer.sumup.com/tools/glossary/merchant
 
@@ -4503,7 +4502,7 @@ type Merchant struct {
 ```
 
 <a name="MerchantsAddress"></a>
-## type [MerchantsAddress](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L318-L395>)
+## type [MerchantsAddress](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L317-L394>)
 
 An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, \`city\` is \`post\_town\`. In the United States, the top\-level administrative unit used in addresses is \`state\`, whereas in Chile it's \`region\`. Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored. The street can be given either as free\-form \`street\_address\` lines or as structured \`street\_name\`, \`building\_number\` and \`additional\_address\_lines\`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed \`street\_address\`. Addresses written with only \`street\_address\` are returned without structured fields.
 
@@ -4591,7 +4590,7 @@ type MerchantsAddress struct {
 ```
 
 <a name="MerchantsAttributes"></a>
-## type [MerchantsAttributes](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L401>)
+## type [MerchantsAttributes](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L400>)
 
 Object metadata of a Company or a Person, readable by all clients. Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged. The public Merchants API doesn't return the \`business\_explanation\` Company attribute.
 
@@ -4600,7 +4599,7 @@ type MerchantsAttributes map[string]any
 ```
 
 <a name="MerchantsClient"></a>
-## type [MerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L522-L524>)
+## type [MerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L521-L523>)
 
 MerchantsClient provides access to the Merchants API.
 
@@ -4613,7 +4612,7 @@ type MerchantsClient struct {
 ```
 
 <a name="NewMerchantsClient"></a>
-### func [NewMerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L526>)
+### func [NewMerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L525>)
 
 ```go
 func NewMerchantsClient(c *client.Client) *MerchantsClient
@@ -4622,7 +4621,7 @@ func NewMerchantsClient(c *client.Client) *MerchantsClient
 
 
 <a name="MerchantsClient.Get"></a>
-### func \(\*MerchantsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L561>)
+### func \(\*MerchantsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L560>)
 
 ```go
 func (c *MerchantsClient) Get(ctx context.Context, merchantCode string) (*Merchant, error)
@@ -4631,7 +4630,7 @@ func (c *MerchantsClient) Get(ctx context.Context, merchantCode string) (*Mercha
 Returns a Merchant for a valid Merchant code. Merchant documentation: https://developer.sumup.com/tools/models/merchant
 
 <a name="MerchantsClient.GetPerson"></a>
-### func \(\*MerchantsClient\) [GetPerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L590>)
+### func \(\*MerchantsClient\) [GetPerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L589>)
 
 ```go
 func (c *MerchantsClient) GetPerson(ctx context.Context, merchantCode string, personID string) (*Person, error)
@@ -4640,7 +4639,7 @@ func (c *MerchantsClient) GetPerson(ctx context.Context, merchantCode string, pe
 Returns a single Person related to a Merchant. Persons documentation: https://developer.sumup.com/tools/models/merchant#persons
 
 <a name="MerchantsClient.ListPersons"></a>
-### func \(\*MerchantsClient\) [ListPersons](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L532>)
+### func \(\*MerchantsClient\) [ListPersons](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L531>)
 
 ```go
 func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) (*ListPersonsResponseBody, error)
@@ -4649,7 +4648,7 @@ func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) 
 Returns the Persons related to a Merchant. Persons documentation: https://developer.sumup.com/tools/models/merchant#persons
 
 <a name="MerchantsPersonalIdentifier"></a>
-## type [MerchantsPersonalIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L404-L412>)
+## type [MerchantsPersonalIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L403-L411>)
 
 MerchantsPersonalIdentifier is a schema definition.
 
@@ -4666,7 +4665,7 @@ type MerchantsPersonalIdentifier struct {
 ```
 
 <a name="MerchantsPersonalIdentifiers"></a>
-## type [MerchantsPersonalIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L417>)
+## type [MerchantsPersonalIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L416>)
 
 A list of country\-specific personal identifiers.
 
@@ -4677,7 +4676,7 @@ type MerchantsPersonalIdentifiers []MerchantsPersonalIdentifier
 ```
 
 <a name="Meta"></a>
-## type [Meta](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L424>)
+## type [Meta](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L423>)
 
 A set of key\-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
 
@@ -4795,7 +4794,7 @@ const (
 ```
 
 <a name="Ownership"></a>
-## type [Ownership](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L427-L434>)
+## type [Ownership](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L426-L433>)
 
 Ownership is a schema definition.
 
@@ -5036,7 +5035,7 @@ type Permissions struct {
 ```
 
 <a name="Person"></a>
-## type [Person](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L437-L506>)
+## type [Person](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L436-L505>)
 
 Person is a schema definition.
 
@@ -7527,7 +7526,7 @@ const (
 ```
 
 <a name="Timestamps"></a>
-## type [Timestamps](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L509-L517>)
+## type [Timestamps](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L508-L516>)
 
 Timestamps is a schema definition.
 
