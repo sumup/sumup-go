@@ -110,6 +110,9 @@ import "github.com/sumup/sumup-go"
 - [type CreateReaderTerminateUnprocessableEntity](<#CreateReaderTerminateUnprocessableEntity>)
   - [func \(e \*CreateReaderTerminateUnprocessableEntity\) Error\(\) string](<#CreateReaderTerminateUnprocessableEntity.Error>)
 - [type CreateReaderTerminateUnprocessableEntityErrors](<#CreateReaderTerminateUnprocessableEntityErrors>)
+- [type CredentialsOnFile](<#CredentialsOnFile>)
+- [type CredentialsOnFileInitiator](<#CredentialsOnFileInitiator>)
+- [type CredentialsOnFileUsage](<#CredentialsOnFileUsage>)
 - [type Currency](<#Currency>)
 - [type Customer](<#Customer>)
 - [type CustomerValidationError](<#CustomerValidationError>)
@@ -1525,7 +1528,7 @@ type CheckoutUpdatedEvent struct {
 ```
 
 <a name="CheckoutsClient"></a>
-## type [CheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L748-L750>)
+## type [CheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L782-L784>)
 
 CheckoutsClient provides access to the Checkouts API.
 
@@ -1544,7 +1547,7 @@ type CheckoutsClient struct {
 ```
 
 <a name="NewCheckoutsClient"></a>
-### func [NewCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L752>)
+### func [NewCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L786>)
 
 ```go
 func NewCheckoutsClient(c *client.Client) *CheckoutsClient
@@ -1553,7 +1556,7 @@ func NewCheckoutsClient(c *client.Client) *CheckoutsClient
 
 
 <a name="CheckoutsClient.Create"></a>
-### func \(\*CheckoutsClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L794>)
+### func \(\*CheckoutsClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L828>)
 
 ```go
 func (c *CheckoutsClient) Create(ctx context.Context, body CheckoutsCreateParams) (*Checkout, error)
@@ -1566,7 +1569,7 @@ Set \`hosted\_checkout.enabled\` to \`true\` to receive a \[Hosted Checkout\]\(h
 Complete the payment through \[Hosted Checkout\]\(https://developer.sumup.com/online-payments/checkouts/hosted-checkout/\) or the \[Payment Widget\]\(https://developer.sumup.com/online-payments/checkouts/card-widget\).
 
 <a name="CheckoutsClient.CreateApplePaySession"></a>
-### func \(\*CheckoutsClient\) [CreateApplePaySession](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L836>)
+### func \(\*CheckoutsClient\) [CreateApplePaySession](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L870>)
 
 ```go
 func (c *CheckoutsClient) CreateApplePaySession(ctx context.Context, checkoutID string, body CheckoutsCreateApplePaySessionParams) (*CheckoutsCreateApplePaySessionResponse, error)
@@ -1577,7 +1580,7 @@ Creates an Apple Pay merchant session for the specified checkout.
 Use this endpoint after the customer selects Apple Pay and before calling \`ApplePaySession.completeMerchantValidation\(...\)\` in the browser. SumUp validates the merchant session request and returns the Apple Pay session object that your frontend should pass to Apple's JavaScript API.
 
 <a name="CheckoutsClient.Deactivate"></a>
-### func \(\*CheckoutsClient\) [Deactivate](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L896>)
+### func \(\*CheckoutsClient\) [Deactivate](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L930>)
 
 ```go
 func (c *CheckoutsClient) Deactivate(ctx context.Context, checkoutID string) (*Checkout, error)
@@ -1586,7 +1589,7 @@ func (c *CheckoutsClient) Deactivate(ctx context.Context, checkoutID string) (*C
 Deactivates an identified checkout resource. If the checkout has already been processed it can not be deactivated.
 
 <a name="CheckoutsClient.Get"></a>
-### func \(\*CheckoutsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L932>)
+### func \(\*CheckoutsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L966>)
 
 ```go
 func (c *CheckoutsClient) Get(ctx context.Context, checkoutID string) (*CheckoutSuccess, error)
@@ -1595,7 +1598,7 @@ func (c *CheckoutsClient) Get(ctx context.Context, checkoutID string) (*Checkout
 Retrieves a checkout by its SumUp \`checkout\_id\`. After processing a payment, returning from a redirect, or receiving a checkout notification, retrieve the checkout to confirm its current \`status\` before updating your order or displaying the payment outcome to the payer.
 
 <a name="CheckoutsClient.List"></a>
-### func \(\*CheckoutsClient\) [List](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L757>)
+### func \(\*CheckoutsClient\) [List](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L791>)
 
 ```go
 func (c *CheckoutsClient) List(ctx context.Context, params CheckoutsListParams) (*CheckoutsListResponse, error)
@@ -1604,7 +1607,7 @@ func (c *CheckoutsClient) List(ctx context.Context, params CheckoutsListParams) 
 Lists created checkout resources according to the applied \`checkout\_reference\`.
 
 <a name="CheckoutsClient.ListAvailablePaymentMethods"></a>
-### func \(\*CheckoutsClient\) [ListAvailablePaymentMethods](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L868>)
+### func \(\*CheckoutsClient\) [ListAvailablePaymentMethods](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L902>)
 
 ```go
 func (c *CheckoutsClient) ListAvailablePaymentMethods(ctx context.Context, merchantCode string, params CheckoutsListAvailablePaymentMethodsParams) (*CheckoutsListAvailablePaymentMethodsResponse, error)
@@ -1613,7 +1616,7 @@ func (c *CheckoutsClient) ListAvailablePaymentMethods(ctx context.Context, merch
 Lists the payment methods available to the merchant for checkout payments. Use the optional amount and currency filters to check eligibility for a particular payment before presenting payment options to the payer.
 
 <a name="CheckoutsClient.Process"></a>
-### func \(\*CheckoutsClient\) [Process](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L1011>)
+### func \(\*CheckoutsClient\) [Process](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L1045>)
 
 ```go
 func (c *CheckoutsClient) Process(ctx context.Context, checkoutID string, body CheckoutsProcessParams) (*CheckoutsProcessResponse, error)
@@ -1628,7 +1631,7 @@ A processing response can require an additional payer action, such as a 3DS chal
 Retrieve the checkout afterwards to confirm its payment status. Acceptance of the processing request does not by itself mean the checkout is paid.
 
 <a name="CheckoutsClient.Update"></a>
-### func \(\*CheckoutsClient\) [Update](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L967>)
+### func \(\*CheckoutsClient\) [Update](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L1001>)
 
 ```go
 func (c *CheckoutsClient) Update(ctx context.Context, checkoutID string, body CheckoutsUpdateParams) (*Checkout, error)
@@ -1639,7 +1642,7 @@ Updates the amount, currency, description, reference, expiration, or customer as
 This request changes the checkout details; it does not charge a payment instrument. Process the checkout separately to attempt a payment.
 
 <a name="CheckoutsCreateApplePaySession400Response"></a>
-## type [CheckoutsCreateApplePaySession400Response](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L558>)
+## type [CheckoutsCreateApplePaySession400Response](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L592>)
 
 CheckoutsCreateApplePaySession400Response is a schema definition.
 
@@ -1648,7 +1651,7 @@ type CheckoutsCreateApplePaySession400Response json.RawMessage
 ```
 
 <a name="CheckoutsCreateApplePaySession400Response.Error"></a>
-### func \(\*CheckoutsCreateApplePaySession400Response\) [Error](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L560>)
+### func \(\*CheckoutsCreateApplePaySession400Response\) [Error](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L594>)
 
 ```go
 func (e *CheckoutsCreateApplePaySession400Response) Error() string
@@ -1657,7 +1660,7 @@ func (e *CheckoutsCreateApplePaySession400Response) Error() string
 
 
 <a name="CheckoutsCreateApplePaySessionParams"></a>
-## type [CheckoutsCreateApplePaySessionParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L496-L504>)
+## type [CheckoutsCreateApplePaySessionParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L530-L538>)
 
 CheckoutsCreateApplePaySessionParams is a schema definition.
 
@@ -1674,7 +1677,7 @@ type CheckoutsCreateApplePaySessionParams struct {
 ```
 
 <a name="CheckoutsCreateApplePaySessionResponse"></a>
-## type [CheckoutsCreateApplePaySessionResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L555>)
+## type [CheckoutsCreateApplePaySessionResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L589>)
 
 CheckoutsCreateApplePaySessionResponse is a schema definition.
 
@@ -1683,7 +1686,7 @@ type CheckoutsCreateApplePaySessionResponse = json.RawMessage
 ```
 
 <a name="CheckoutsCreateParams"></a>
-## type [CheckoutsCreateParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L493>)
+## type [CheckoutsCreateParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L527>)
 
 
 
@@ -1692,7 +1695,7 @@ type CheckoutsCreateParams = CheckoutCreateRequest
 ```
 
 <a name="CheckoutsListAvailablePaymentMethodsParams"></a>
-## type [CheckoutsListAvailablePaymentMethodsParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L529-L534>)
+## type [CheckoutsListAvailablePaymentMethodsParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L563-L568>)
 
 CheckoutsListAvailablePaymentMethodsParams are query parameters for GetPaymentMethods.
 
@@ -1706,7 +1709,7 @@ type CheckoutsListAvailablePaymentMethodsParams struct {
 ```
 
 <a name="CheckoutsListAvailablePaymentMethodsParams.QueryValues"></a>
-### func \(\*CheckoutsListAvailablePaymentMethodsParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L537>)
+### func \(\*CheckoutsListAvailablePaymentMethodsParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L571>)
 
 ```go
 func (p *CheckoutsListAvailablePaymentMethodsParams) QueryValues() url.Values
@@ -1715,7 +1718,7 @@ func (p *CheckoutsListAvailablePaymentMethodsParams) QueryValues() url.Values
 QueryValues converts [CheckoutsListAvailablePaymentMethodsParams](<#CheckoutsListAvailablePaymentMethodsParams>) into \[url.Values\].
 
 <a name="CheckoutsListAvailablePaymentMethodsResponse"></a>
-## type [CheckoutsListAvailablePaymentMethodsResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L567-L570>)
+## type [CheckoutsListAvailablePaymentMethodsResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L601-L604>)
 
 CheckoutsListAvailablePaymentMethodsResponse is a schema definition.
 
@@ -1727,7 +1730,7 @@ type CheckoutsListAvailablePaymentMethodsResponse struct {
 ```
 
 <a name="CheckoutsListAvailablePaymentMethodsResponseAvailablePaymentMethod"></a>
-## type [CheckoutsListAvailablePaymentMethodsResponseAvailablePaymentMethod](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L573-L576>)
+## type [CheckoutsListAvailablePaymentMethodsResponseAvailablePaymentMethod](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L607-L610>)
 
 CheckoutsListAvailablePaymentMethodsResponseAvailablePaymentMethod is a schema definition.
 
@@ -1739,7 +1742,7 @@ type CheckoutsListAvailablePaymentMethodsResponseAvailablePaymentMethod struct {
 ```
 
 <a name="CheckoutsListParams"></a>
-## type [CheckoutsListParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L511-L515>)
+## type [CheckoutsListParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L545-L549>)
 
 CheckoutsListParams are query parameters for ListCheckouts.
 
@@ -1752,7 +1755,7 @@ type CheckoutsListParams struct {
 ```
 
 <a name="CheckoutsListParams.QueryValues"></a>
-### func \(\*CheckoutsListParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L518>)
+### func \(\*CheckoutsListParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L552>)
 
 ```go
 func (p *CheckoutsListParams) QueryValues() url.Values
@@ -1761,7 +1764,7 @@ func (p *CheckoutsListParams) QueryValues() url.Values
 QueryValues converts [CheckoutsListParams](<#CheckoutsListParams>) into \[url.Values\].
 
 <a name="CheckoutsListResponse"></a>
-## type [CheckoutsListResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L552>)
+## type [CheckoutsListResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L586>)
 
 CheckoutsListResponse is a schema definition.
 
@@ -1770,7 +1773,7 @@ type CheckoutsListResponse []CheckoutSuccess
 ```
 
 <a name="CheckoutsProcess400Response"></a>
-## type [CheckoutsProcess400Response](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L700>)
+## type [CheckoutsProcess400Response](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L734>)
 
 CheckoutsProcess400Response is a schema definition.
 
@@ -1779,7 +1782,7 @@ type CheckoutsProcess400Response json.RawMessage
 ```
 
 <a name="CheckoutsProcess400Response.Error"></a>
-### func \(\*CheckoutsProcess400Response\) [Error](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L702>)
+### func \(\*CheckoutsProcess400Response\) [Error](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L736>)
 
 ```go
 func (e *CheckoutsProcess400Response) Error() string
@@ -1788,7 +1791,7 @@ func (e *CheckoutsProcess400Response) Error() string
 
 
 <a name="CheckoutsProcessCheckoutSuccessResponse"></a>
-## type [CheckoutsProcessCheckoutSuccessResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L580-L637>)
+## type [CheckoutsProcessCheckoutSuccessResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L614-L671>)
 
 Checkout resource returned after a synchronous processing attempt. In addition to the base checkout fields, it can include the resulting transaction identifiers and any newly created payment instrument token.
 
@@ -1854,7 +1857,7 @@ type CheckoutsProcessCheckoutSuccessResponse struct {
 ```
 
 <a name="CheckoutsProcessCheckoutSuccessResponsePaymentInstrument"></a>
-## type [CheckoutsProcessCheckoutSuccessResponsePaymentInstrument](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L694-L697>)
+## type [CheckoutsProcessCheckoutSuccessResponsePaymentInstrument](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L728-L731>)
 
 Details of the saved payment instrument created or reused during checkout processing.
 
@@ -1866,7 +1869,7 @@ type CheckoutsProcessCheckoutSuccessResponsePaymentInstrument struct {
 ```
 
 <a name="CheckoutsProcessCheckoutSuccessResponseStatus"></a>
-## type [CheckoutsProcessCheckoutSuccessResponseStatus](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L642>)
+## type [CheckoutsProcessCheckoutSuccessResponseStatus](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L676>)
 
 Current high\-level state of the checkout. \`PENDING\` means the checkout exists but is not yet completed, \`PAID\` means a payment succeeded, \`FAILED\` means the latest processing attempt failed, and \`EXPIRED\` means the checkout can no longer be processed.
 
@@ -1886,7 +1889,7 @@ const (
 ```
 
 <a name="CheckoutsProcessCheckoutSuccessResponseTransaction"></a>
-## type [CheckoutsProcessCheckoutSuccessResponseTransaction](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L652-L691>)
+## type [CheckoutsProcessCheckoutSuccessResponseTransaction](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L686-L725>)
 
 CheckoutsProcessCheckoutSuccessResponseTransaction is a schema definition.
 
@@ -1934,7 +1937,7 @@ type CheckoutsProcessCheckoutSuccessResponseTransaction struct {
 ```
 
 <a name="CheckoutsProcessParams"></a>
-## type [CheckoutsProcessParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L506>)
+## type [CheckoutsProcessParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L540>)
 
 
 
@@ -1943,7 +1946,7 @@ type CheckoutsProcessParams = ProcessCheckout
 ```
 
 <a name="CheckoutsProcessResponse"></a>
-## type [CheckoutsProcessResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L708-L711>)
+## type [CheckoutsProcessResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L742-L745>)
 
 
 
@@ -1955,7 +1958,7 @@ type CheckoutsProcessResponse struct {
 ```
 
 <a name="CheckoutsProcessResponse.AsCheckoutAccepted"></a>
-### func \(\*CheckoutsProcessResponse\) [AsCheckoutAccepted](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L721>)
+### func \(\*CheckoutsProcessResponse\) [AsCheckoutAccepted](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L755>)
 
 ```go
 func (r *CheckoutsProcessResponse) AsCheckoutAccepted() (*CheckoutAccepted, bool)
@@ -1964,7 +1967,7 @@ func (r *CheckoutsProcessResponse) AsCheckoutAccepted() (*CheckoutAccepted, bool
 
 
 <a name="CheckoutsProcessResponse.AsCheckoutsProcessCheckoutSuccessResponse"></a>
-### func \(\*CheckoutsProcessResponse\) [AsCheckoutsProcessCheckoutSuccessResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L713>)
+### func \(\*CheckoutsProcessResponse\) [AsCheckoutsProcessCheckoutSuccessResponse](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L747>)
 
 ```go
 func (r *CheckoutsProcessResponse) AsCheckoutsProcessCheckoutSuccessResponse() (*CheckoutsProcessCheckoutSuccessResponse, bool)
@@ -1973,7 +1976,7 @@ func (r *CheckoutsProcessResponse) AsCheckoutsProcessCheckoutSuccessResponse() (
 
 
 <a name="CheckoutsUpdateParams"></a>
-## type [CheckoutsUpdateParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L508>)
+## type [CheckoutsUpdateParams](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L542>)
 
 
 
@@ -2529,6 +2532,59 @@ CreateReaderTerminateUnprocessableEntityErrors is a schema definition.
 type CreateReaderTerminateUnprocessableEntityErrors map[string]any
 ```
 
+<a name="CredentialsOnFile"></a>
+## type [CredentialsOnFile](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L405-L413>)
+
+Describes how a saved card is charged. Use it together with \`token\` and \`customer\_id\`. If omitted, the payment is processed as merchant\-initiated with \`unscheduled\` usage.
+
+```go
+type CredentialsOnFile struct {
+    // Who initiates the payment. Use `customer` when the customer is present and starts the payment, for example by
+    // paying with a saved card at checkout. The payment then goes through 3D Secure and can return a `next_step` challenge.
+    // Use `merchant` when you charge the saved card without the customer taking part, for example for a subscription.
+    Initiator CredentialsOnFileInitiator `json:"initiator"`
+    // Type of the stored-card payment. Use `recurring` for payments in a series on a fixed schedule, and `unscheduled` for
+    // payments at irregular times. Defaults to `unscheduled`.
+    Usage *CredentialsOnFileUsage `json:"usage,omitempty"`
+}
+```
+
+<a name="CredentialsOnFileInitiator"></a>
+## type [CredentialsOnFileInitiator](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L418>)
+
+Who initiates the payment. Use \`customer\` when the customer is present and starts the payment, for example by paying with a saved card at checkout. The payment then goes through 3D Secure and can return a \`next\_step\` challenge. Use \`merchant\` when you charge the saved card without the customer taking part, for example for a subscription.
+
+```go
+type CredentialsOnFileInitiator string
+```
+
+<a name="CredentialsOnFileInitiatorCustomer"></a>
+
+```go
+const (
+    CredentialsOnFileInitiatorCustomer CredentialsOnFileInitiator = "customer"
+    CredentialsOnFileInitiatorMerchant CredentialsOnFileInitiator = "merchant"
+)
+```
+
+<a name="CredentialsOnFileUsage"></a>
+## type [CredentialsOnFileUsage](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L427>)
+
+Type of the stored\-card payment. Use \`recurring\` for payments in a series on a fixed schedule, and \`unscheduled\` for payments at irregular times. Defaults to \`unscheduled\`.
+
+```go
+type CredentialsOnFileUsage string
+```
+
+<a name="CredentialsOnFileUsageRecurring"></a>
+
+```go
+const (
+    CredentialsOnFileUsageRecurring   CredentialsOnFileUsage = "recurring"
+    CredentialsOnFileUsageUnscheduled CredentialsOnFileUsage = "unscheduled"
+)
+```
+
 <a name="Currency"></a>
 ## type [Currency](<https://github.com/sumup/sumup-go/blob/main/shared.go#L66>)
 
@@ -2713,7 +2769,7 @@ type CustomersUpdateParams struct {
 ```
 
 <a name="DetailsError"></a>
-## type [DetailsError](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L404-L413>)
+## type [DetailsError](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L435-L444>)
 
 Details of a request validation error.
 
@@ -2731,7 +2787,7 @@ type DetailsError struct {
 ```
 
 <a name="DetailsError.Error"></a>
-### func \(\*DetailsError\) [Error](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L423>)
+### func \(\*DetailsError\) [Error](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L454>)
 
 ```go
 func (e *DetailsError) Error() string
@@ -2740,7 +2796,7 @@ func (e *DetailsError) Error() string
 
 
 <a name="DetailsErrorFailedConstraint"></a>
-## type [DetailsErrorFailedConstraint](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L416-L421>)
+## type [DetailsErrorFailedConstraint](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L447-L452>)
 
 DetailsErrorFailedConstraint is a schema definition.
 
@@ -3756,7 +3812,7 @@ type GetReaderSettingsResponseDataMenuLock struct {
 ```
 
 <a name="HostedCheckout"></a>
-## type [HostedCheckout](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L430-L433>)
+## type [HostedCheckout](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L461-L464>)
 
 Hosted Checkout configuration. Enable it to receive a SumUp\-hosted payment page URL in the checkout response.
 
@@ -3814,7 +3870,7 @@ type ListPersonsResponseBody struct {
 ```
 
 <a name="MandatePayload"></a>
-## type [MandatePayload](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L436-L443>)
+## type [MandatePayload](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L467-L474>)
 
 Mandate details used when a checkout should create a reusable card token for future recurring or merchant\-initiated payments.
 
@@ -3830,7 +3886,7 @@ type MandatePayload struct {
 ```
 
 <a name="MandatePayloadType"></a>
-## type [MandatePayloadType](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L446>)
+## type [MandatePayloadType](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L477>)
 
 Type of mandate to create for the saved payment instrument.
 
@@ -5212,7 +5268,7 @@ func (e *Problem) Error() string
 
 
 <a name="ProcessCheckout"></a>
-## type [ProcessCheckout](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L455-L478>)
+## type [ProcessCheckout](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L486-L512>)
 
 Request body for attempting payment on an existing checkout. The required companion fields depend on the selected \`payment\_type\`, for example card details, saved\-card data, or payer information required by a specific payment method.
 
@@ -5222,6 +5278,9 @@ type ProcessCheckout struct {
     ApplePay *json.RawMessage `json:"apple_pay,omitempty"`
     // __Required when payment type is `card`.__ Details of the payment card.
     Card *Card `json:"card,omitempty"`
+    // Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the payment
+    // is processed as merchant-initiated with `unscheduled` usage.
+    CredentialsOnFile *CredentialsOnFile `json:"credentials_on_file,omitempty"`
     // Customer identifier associated with the saved payment instrument. Required when `token` is provided.
     CustomerID *string `json:"customer_id,omitempty"`
     // Raw `PaymentData` object received from Google Pay. Send the Google Pay response payload as-is.
@@ -5244,7 +5303,7 @@ type ProcessCheckout struct {
 ```
 
 <a name="ProcessCheckoutPaymentType"></a>
-## type [ProcessCheckoutPaymentType](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L481>)
+## type [ProcessCheckoutPaymentType](<https://github.com/sumup/sumup-go/blob/main/checkouts.go#L515>)
 
 Payment method used for this processing attempt. It determines which additional request fields are required.
 

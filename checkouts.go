@@ -400,6 +400,37 @@ type CheckoutUpdateRequest struct {
 	ValidUntil *nullable.Field[time.Time] `json:"valid_until,omitempty"`
 }
 
+// Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the payment
+// is processed as merchant-initiated with `unscheduled` usage.
+type CredentialsOnFile struct {
+	// Who initiates the payment. Use `customer` when the customer is present and starts the payment, for example by
+	// paying with a saved card at checkout. The payment then goes through 3D Secure and can return a `next_step` challenge.
+	// Use `merchant` when you charge the saved card without the customer taking part, for example for a subscription.
+	Initiator CredentialsOnFileInitiator `json:"initiator"`
+	// Type of the stored-card payment. Use `recurring` for payments in a series on a fixed schedule, and `unscheduled` for
+	// payments at irregular times. Defaults to `unscheduled`.
+	Usage *CredentialsOnFileUsage `json:"usage,omitempty"`
+}
+
+// Who initiates the payment. Use `customer` when the customer is present and starts the payment, for example by
+// paying with a saved card at checkout. The payment then goes through 3D Secure and can return a `next_step` challenge.
+// Use `merchant` when you charge the saved card without the customer taking part, for example for a subscription.
+type CredentialsOnFileInitiator string
+
+const (
+	CredentialsOnFileInitiatorCustomer CredentialsOnFileInitiator = "customer"
+	CredentialsOnFileInitiatorMerchant CredentialsOnFileInitiator = "merchant"
+)
+
+// Type of the stored-card payment. Use `recurring` for payments in a series on a fixed schedule, and `unscheduled` for
+// payments at irregular times. Defaults to `unscheduled`.
+type CredentialsOnFileUsage string
+
+const (
+	CredentialsOnFileUsageRecurring   CredentialsOnFileUsage = "recurring"
+	CredentialsOnFileUsageUnscheduled CredentialsOnFileUsage = "unscheduled"
+)
+
 // Details of a request validation error.
 type DetailsError struct {
 	// Details of the error.
@@ -457,6 +488,9 @@ type ProcessCheckout struct {
 	ApplePay *json.RawMessage `json:"apple_pay,omitempty"`
 	// __Required when payment type is `card`.__ Details of the payment card.
 	Card *Card `json:"card,omitempty"`
+	// Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the payment
+	// is processed as merchant-initiated with `unscheduled` usage.
+	CredentialsOnFile *CredentialsOnFile `json:"credentials_on_file,omitempty"`
 	// Customer identifier associated with the saved payment instrument. Required when `token` is provided.
 	CustomerID *string `json:"customer_id,omitempty"`
 	// Raw `PaymentData` object received from Google Pay. Send the Google Pay response payload as-is.
