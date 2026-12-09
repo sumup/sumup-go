@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.23.0](https://github.com/sumup/sumup-go/compare/v0.22.2...v0.23.0) (2026-12-09)
+
+
+### Features
+
+* **codegen:** support nested SDK resources ([#379](https://github.com/sumup/sumup-go/issues/379)) ([855e4e1](https://github.com/sumup/sumup-go/commit/855e4e1382f92d9b530294fcb73adcd304ddea78))
+
+
+### Bug Fixes
+
+* **codegen:** retain resource-qualified Reader request types ([#383](https://github.com/sumup/sumup-go/issues/383)) ([f39a907](https://github.com/sumup/sumup-go/commit/f39a907c937bc332713b53733c4fb5bb85f869f1))
+
+
+### Chores
+
+* **deps:** bump actions/create-github-app-token from 3.3.0 to 3.4.0 ([#386](https://github.com/sumup/sumup-go/issues/386)) ([fa2efd8](https://github.com/sumup/sumup-go/commit/fa2efd85fc66c2a563bc69016d7a59c9b8fa026e))
+* **deps:** bump actions/setup-go from 7.0.0 to 7.1.0 ([#387](https://github.com/sumup/sumup-go/issues/387)) ([0f7be24](https://github.com/sumup/sumup-go/commit/0f7be24d40a977bef1ab6ac6f978e2936753ecde))
+* **deps:** bump amannn/action-semantic-pull-request from 6.1.2 to 6.1.4 ([#391](https://github.com/sumup/sumup-go/issues/391)) ([6c2f29a](https://github.com/sumup/sumup-go/commit/6c2f29abb6907dd3021afac4fee0385fd237a6bc))
+* **deps:** bump github.com/pb33f/libopenapi from 0.42.4 to 0.42.5 in /internal/cmd/codegen ([#382](https://github.com/sumup/sumup-go/issues/382)) ([e8b71a3](https://github.com/sumup/sumup-go/commit/e8b71a3ff66d264b4ae781e2702d7540bfd2c242))
+* **deps:** bump github.com/pb33f/libopenapi from 0.42.5 to 0.44.0 in /internal/cmd/codegen ([#388](https://github.com/sumup/sumup-go/issues/388)) ([5ddcf64](https://github.com/sumup/sumup-go/commit/5ddcf64d8a6ab272c373d0c09e12c7317b7008c6))
+* **deps:** bump github.com/pb33f/libopenapi from 0.44.0 to 0.45.1 in /internal/cmd/codegen ([#392](https://github.com/sumup/sumup-go/issues/392)) ([e88b2a4](https://github.com/sumup/sumup-go/commit/e88b2a4d4d5387ace71017404f215d3bc56dd004))
+* **deps:** bump github/codeql-action/upload-sarif from 4.39.3 to 4.39.4 ([#385](https://github.com/sumup/sumup-go/issues/385)) ([11f507a](https://github.com/sumup/sumup-go/commit/11f507aeccfe1f3ac614cd8fde49efb394c0b9b0))
+* **deps:** bump github/codeql-action/upload-sarif from 4.39.4 to 4.39.5 ([#390](https://github.com/sumup/sumup-go/issues/390)) ([671f58a](https://github.com/sumup/sumup-go/commit/671f58af25f4ebda138901a8e80b3d292443beaa))
+* **deps:** bump reviewdog/action-actionlint from 1.83.0 to 1.84.1 ([#381](https://github.com/sumup/sumup-go/issues/381)) ([c714f5e](https://github.com/sumup/sumup-go/commit/c714f5e3fec3303ea4f6eb21760f0eea513a9315))
+* synced file(s) with sumup/apis ([#378](https://github.com/sumup/sumup-go/issues/378)) ([176c23f](https://github.com/sumup/sumup-go/commit/176c23f47834f31bf07acdbb76ca789b1a5e6dce))
+* synced file(s) with sumup/apis ([#384](https://github.com/sumup/sumup-go/issues/384)) ([8328694](https://github.com/sumup/sumup-go/commit/832869441a0dd3689877dd5bf5c2e6065c8745b4))
+* synced file(s) with sumup/apis ([#389](https://github.com/sumup/sumup-go/issues/389)) ([d0bec96](https://github.com/sumup/sumup-go/commit/d0bec9627c5f7931396ec90a1354b307f67c1bff))
+* synced file(s) with sumup/apis ([#393](https://github.com/sumup/sumup-go/issues/393)) ([3e3a1c9](https://github.com/sumup/sumup-go/commit/3e3a1c931e6248e530f899d436b4660e068d8794))
+* synced file(s) with sumup/apis ([#394](https://github.com/sumup/sumup-go/issues/394)) ([3587b02](https://github.com/sumup/sumup-go/commit/3587b02658b5d5e8eec8198806d98908cddeb7ff))
+
 ## [0.22.2](https://github.com/sumup/sumup-go/compare/v0.22.1...v0.22.2) (2026-11-17)
 
 
