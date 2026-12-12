@@ -13,6 +13,97 @@ import (
 	"github.com/sumup/sumup-go/nullable"
 )
 
+// An address somewhere in the world. The address fields used depend on the country conventions. For example, in
+// Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses
+// is `state`, whereas in Chile it's `region`.
+// Whether an address is valid or not depends on whether the locally required fields are present. Fields not
+// supported in a country will be ignored.
+// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
+// `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
+// total. Addresses written with structured street fields are returned with both the structured fields and the
+// composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+//
+// Locations don't support the structured street fields yet and reject them.
+// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
+type Address struct {
+	// Further street lines after the street name and building number, for example an apartment. At most one line
+	// is supported.
+	// Max items: 1
+	AdditionalAddressLines []string `json:"additional_address_lines,omitempty"`
+	// In Spain, an autonomous community is the first sub-national level of political and administrative division.
+	// Max length: 60
+	AutonomousCommunity *string `json:"autonomous_community,omitempty"`
+	// The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`
+	// for addresses without a number. Requires `street_name`.
+	// Max length: 10
+	BuildingNumber *string `json:"building_number,omitempty"`
+	// The city of the address.
+	// Max length: 60
+	City *string `json:"city,omitempty"`
+	// In many countries, terms cognate with "commune" are used, referring to the community living in the area and
+	// the common interest. Used in countries such as Chile.
+	// Max length: 60
+	Commune *string `json:"commune,omitempty"`
+	// The ISO3166-1 Alpha-2 code of the address country.
+	// Pattern: ^[A-Z]{2}$
+	Country string `json:"country"`
+	// A county is a geographic region of a country used for administrative or other purposes in some nations. Used
+	// in countries such as Ireland, Romania, etc.
+	// Max length: 60
+	County *string `json:"county,omitempty"`
+	// A department (French: département, Spanish: departamento) is an administrative or political division in
+	// several countries. Used in countries such as Colombia.
+	// Max length: 60
+	Department *string `json:"department,omitempty"`
+	// A district is a type of administrative division that in some countries is managed by the local government. Used
+	// in countries such as Portugal.
+	// Max length: 60
+	District *string `json:"district,omitempty"`
+	// A postal address in Ireland.
+	// Max length: 10
+	Eircode *string `json:"eircode,omitempty"`
+	// A locality represents a suburb or locality as used in postal addresses in Australia.
+	// Max length: 60
+	Locality *string `json:"locality,omitempty"`
+	// A municipality is usually a single administrative division having corporate status and powers of self-government or
+	// jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as
+	// Colombia.
+	// Max length: 60
+	Municipality *string `json:"municipality,omitempty"`
+	// Locality level of the address. Used in countries such as Brazil or Chile.
+	// Max length: 60
+	Neighborhood *string `json:"neighborhood,omitempty"`
+	// The postal code (aka. zip code) of the address.
+	// Max length: 10
+	PostCode *string `json:"post_code,omitempty"`
+	// A post town is a required part of all postal addresses in the United Kingdom and Ireland, and a basic unit
+	// of the postal delivery system.
+	// Max length: 60
+	PostTown *string `json:"post_town,omitempty"`
+	// The province where the address is located. This may not be relevant in some countries.
+	// Max length: 60
+	Province *string `json:"province,omitempty"`
+	// The region where the address is located. This may not be relevant in some countries.
+	// Max length: 60
+	Region *string `json:"region,omitempty"`
+	// Most often, a country has a single state, with various administrative divisions. The term "state" is sometimes
+	// used to refer to the federated polities that make up the federation. Used in countries such as the United States
+	// and Brazil.
+	// Max length: 60
+	State *string `json:"state,omitempty"`
+	// Min items: 1
+	// Max items: 2
+	StreetAddress []string `json:"street_address,omitempty"`
+	// The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is
+	// set. Together with the building number and separator, the composed street line must fit the 100 character database
+	// column.
+	// Max length: 88
+	StreetName *string `json:"street_name,omitempty"`
+	// A US system of postal codes used by the United States Postal Service (USPS).
+	// Max length: 10
+	ZipCode *string `json:"zip_code,omitempty"`
+}
+
 // Base schema for a Person associated with a Merchant. This can be a legal representative, business owner (ultimate
 // beneficial owner), or an officer. A legal representative is the Person who registered the Merchant with SumUp.
 // They should always have a `user_id`.
@@ -31,7 +122,7 @@ type BasePerson struct {
 	//
 	// Locations don't support the structured street fields yet and reject them.
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-	Address *MerchantsAddress `json:"address,omitempty"`
+	Address *Address `json:"address,omitempty"`
 	// Object metadata of a Company or a Person, readable by all clients.
 	// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
 	// left unchanged.
@@ -67,7 +158,7 @@ type BasePerson struct {
 	ID string `json:"id"`
 	// A list of country-specific personal identifiers.
 	// Max items: 5
-	Identifiers MerchantsPersonalIdentifiers `json:"identifiers,omitempty"`
+	Identifiers PersonalIdentifiers `json:"identifiers,omitempty"`
 	// The Person's nationality. May be an [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country
 	// code, but legacy data may not conform to this standard.
 	// Pattern: ^[A-Z]{2}$
@@ -131,7 +222,7 @@ type BusinessProfile struct {
 	//
 	// Locations don't support the structured street fields yet and reject them.
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-	Address *MerchantsAddress `json:"address,omitempty"`
+	Address *Address `json:"address,omitempty"`
 	// Settings used to apply the Merchant's branding to email receipts, invoices, checkouts, and other products.
 	Branding *Branding `json:"branding,omitempty"`
 	// The descriptor is the text that your customer sees on their bank account statement.
@@ -171,7 +262,7 @@ type ClassicMerchantIdentifiers struct {
 type Company struct {
 	// The company's primary address.
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-	Address *MerchantsAddress `json:"address,omitempty"`
+	Address *Address `json:"address,omitempty"`
 	// Object metadata of a Company or a Person, readable by all clients.
 	// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
 	// left unchanged.
@@ -199,7 +290,7 @@ type Company struct {
 	// A trading address is where your suppliers, banks or customers send you correspondence to. Trading address can
 	// be different to the company's registered address (`address`).
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-	TradingAddress *MerchantsAddress `json:"trading_address,omitempty"`
+	TradingAddress *Address `json:"trading_address,omitempty"`
 	// HTTP(S) URL of the company's website.
 	// Format: uri
 	// Min length: 1
@@ -302,118 +393,11 @@ type Merchant struct {
 	Version *string `json:"version,omitempty"`
 }
 
-// An address somewhere in the world. The address fields used depend on the country conventions. For example, in
-// Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses
-// is `state`, whereas in Chile it's `region`.
-// Whether an address is valid or not depends on whether the locally required fields are present. Fields not
-// supported in a country will be ignored.
-// The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and
-// `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in
-// total. Addresses written with structured street fields are returned with both the structured fields and the
-// composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
-//
-// Locations don't support the structured street fields yet and reject them.
-// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-type MerchantsAddress struct {
-	// Further street lines after the street name and building number, for example an apartment. At most one line
-	// is supported.
-	// Max items: 1
-	AdditionalAddressLines []string `json:"additional_address_lines,omitempty"`
-	// In Spain, an autonomous community is the first sub-national level of political and administrative division.
-	// Max length: 60
-	AutonomousCommunity *string `json:"autonomous_community,omitempty"`
-	// The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`
-	// for addresses without a number. Requires `street_name`.
-	// Max length: 10
-	BuildingNumber *string `json:"building_number,omitempty"`
-	// The city of the address.
-	// Max length: 60
-	City *string `json:"city,omitempty"`
-	// In many countries, terms cognate with "commune" are used, referring to the community living in the area and
-	// the common interest. Used in countries such as Chile.
-	// Max length: 60
-	Commune *string `json:"commune,omitempty"`
-	// The ISO3166-1 Alpha-2 code of the address country.
-	// Pattern: ^[A-Z]{2}$
-	Country string `json:"country"`
-	// A county is a geographic region of a country used for administrative or other purposes in some nations. Used
-	// in countries such as Ireland, Romania, etc.
-	// Max length: 60
-	County *string `json:"county,omitempty"`
-	// A department (French: département, Spanish: departamento) is an administrative or political division in
-	// several countries. Used in countries such as Colombia.
-	// Max length: 60
-	Department *string `json:"department,omitempty"`
-	// A district is a type of administrative division that in some countries is managed by the local government. Used
-	// in countries such as Portugal.
-	// Max length: 60
-	District *string `json:"district,omitempty"`
-	// A postal address in Ireland.
-	// Max length: 10
-	Eircode *string `json:"eircode,omitempty"`
-	// A locality represents a suburb or locality as used in postal addresses in Australia.
-	// Max length: 60
-	Locality *string `json:"locality,omitempty"`
-	// A municipality is usually a single administrative division having corporate status and powers of self-government or
-	// jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as
-	// Colombia.
-	// Max length: 60
-	Municipality *string `json:"municipality,omitempty"`
-	// Locality level of the address. Used in countries such as Brazil or Chile.
-	// Max length: 60
-	Neighborhood *string `json:"neighborhood,omitempty"`
-	// The postal code (aka. zip code) of the address.
-	// Max length: 10
-	PostCode *string `json:"post_code,omitempty"`
-	// A post town is a required part of all postal addresses in the United Kingdom and Ireland, and a basic unit
-	// of the postal delivery system.
-	// Max length: 60
-	PostTown *string `json:"post_town,omitempty"`
-	// The province where the address is located. This may not be relevant in some countries.
-	// Max length: 60
-	Province *string `json:"province,omitempty"`
-	// The region where the address is located. This may not be relevant in some countries.
-	// Max length: 60
-	Region *string `json:"region,omitempty"`
-	// Most often, a country has a single state, with various administrative divisions. The term "state" is sometimes
-	// used to refer to the federated polities that make up the federation. Used in countries such as the United States
-	// and Brazil.
-	// Max length: 60
-	State *string `json:"state,omitempty"`
-	// Min items: 1
-	// Max items: 2
-	StreetAddress []string `json:"street_address,omitempty"`
-	// The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is
-	// set. Together with the building number and separator, the composed street line must fit the 100 character database
-	// column.
-	// Max length: 88
-	StreetName *string `json:"street_name,omitempty"`
-	// A US system of postal codes used by the United States Postal Service (USPS).
-	// Max length: 10
-	ZipCode *string `json:"zip_code,omitempty"`
-}
-
 // Object metadata of a Company or a Person, readable by all clients.
 // Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
 // left unchanged.
 // The public Merchants API doesn't return the `business_explanation` Company attribute.
 type MerchantsAttributes map[string]any
-
-// MerchantsPersonalIdentifier is a schema definition.
-type MerchantsPersonalIdentifier struct {
-	// The unique reference for the personal identifier type as defined in the country SDK.
-	// Pattern: ^[a-z]{2}\.[a-z_]+$
-	Ref string `json:"ref"`
-	// The value of the personal identifier.
-	// Min length: 1
-	// Max length: 30
-	Value string `json:"value"`
-}
-
-// A list of country-specific personal identifiers.
-//
-// Max items: 5
-type MerchantsPersonalIdentifiers []MerchantsPersonalIdentifier
 
 // A set of key-value pairs that you can attach to an object. This can be useful for storing additional information
 // about the object in a structured format.
@@ -446,7 +430,7 @@ type Person struct {
 	//
 	// Locations don't support the structured street fields yet and reject them.
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-	Address *MerchantsAddress `json:"address,omitempty"`
+	Address *Address `json:"address,omitempty"`
 	// Object metadata of a Company or a Person, readable by all clients.
 	// Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
 	// left unchanged.
@@ -482,7 +466,7 @@ type Person struct {
 	ID string `json:"id"`
 	// A list of country-specific personal identifiers.
 	// Max items: 5
-	Identifiers MerchantsPersonalIdentifiers `json:"identifiers,omitempty"`
+	Identifiers PersonalIdentifiers `json:"identifiers,omitempty"`
 	// The Person's nationality. May be an [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country
 	// code, but legacy data may not conform to this standard.
 	// Pattern: ^[A-Z]{2}$
@@ -503,6 +487,22 @@ type Person struct {
 	// endpoints.
 	Version *string `json:"version,omitempty"`
 }
+
+// PersonalIdentifier is a schema definition.
+type PersonalIdentifier struct {
+	// The unique reference for the personal identifier type as defined in the country SDK.
+	// Pattern: ^[a-z]{2}\.[a-z_]+$
+	Ref string `json:"ref"`
+	// The value of the personal identifier.
+	// Min length: 1
+	// Max length: 30
+	Value string `json:"value"`
+}
+
+// A list of country-specific personal identifiers.
+//
+// Max items: 5
+type PersonalIdentifiers []PersonalIdentifier
 
 // Timestamps is a schema definition.
 type Timestamps struct {

@@ -13,20 +13,6 @@ import (
 	"github.com/sumup/sumup-go/client"
 )
 
-// Affiliate is a schema definition.
-type Affiliate struct {
-	AppID string `json:"app_id"`
-	Key   string `json:"key"`
-}
-
-// Amount is a schema definition.
-type Amount struct {
-	// Currency ISO 4217 code
-	Currency string `json:"currency"`
-	// Amount in minor units (e.g. cents).
-	Value int `json:"value"`
-}
-
 // 400 Bad Request
 type BadRequest struct {
 	Errors BadRequestErrors `json:"errors"`
@@ -112,43 +98,6 @@ const (
 	ReaderDeviceModelSolo        ReaderDeviceModel = "solo"
 	ReaderDeviceModelVirtualSolo ReaderDeviceModel = "virtual-solo"
 )
-
-// ReaderPaymentRequestParams is a schema definition.
-type ReaderPaymentRequestParams struct {
-	Affiliate *ReaderPaymentRequestParamsAffiliate `json:"affiliate,omitempty"`
-	// Caller-supplied correlation identifier, used as the idempotency key.
-	ClientTransactionID string `json:"client_transaction_id"`
-	// Portion of total_amount that is a tip, in minor units.
-	TipAmount   *int                                  `json:"tip_amount,omitempty"`
-	TotalAmount ReaderPaymentRequestParamsTotalAmount `json:"total_amount"`
-}
-
-// ReaderPaymentRequestParamsAffiliate is a schema definition.
-type ReaderPaymentRequestParamsAffiliate struct {
-	AppID string `json:"app_id"`
-	Key   string `json:"key"`
-}
-
-// ReaderPaymentRequestParamsTotalAmount is a schema definition.
-type ReaderPaymentRequestParamsTotalAmount struct {
-	// Currency ISO 4217 code
-	Currency string `json:"currency"`
-	// Amount in minor units (e.g. cents).
-	Value int `json:"value"`
-}
-
-// ReaderPaymentResponse is a schema definition.
-type ReaderPaymentResponse struct {
-	Data *ReaderPaymentResponseData `json:"data,omitempty"`
-}
-
-// ReaderPaymentResponseData is a schema definition.
-type ReaderPaymentResponseData struct {
-	// Caller-supplied correlation identifier that was provided in the request.
-	ClientTransactionID *string `json:"client_transaction_id,omitempty"`
-	// Transaction code returned by the acquirer/processing entity after processing the transaction.
-	TransactionCode *string `json:"transaction_code,omitempty"`
-}
 
 // The status of the reader object gives information about the current state of the reader.
 //
@@ -270,8 +219,6 @@ type ReadersCreateParams struct {
 	PairingCode string `json:"pairing_code"`
 }
 
-type ReadersCreateGoCheckoutParams = ReaderPaymentRequestParams
-
 // ReadersUpdateParams is a schema definition.
 type ReadersUpdateParams struct {
 	// Set of user-defined key-value pairs attached to the object. Partial updates are not supported. When updating, always
@@ -390,46 +337,6 @@ func (c *ReadersClient) Create(ctx context.Context, merchantCode string, body Re
 		var apiErr Problem
 		return nil, readAPIError(resp, &apiErr)
 	case http.StatusConflict:
-		var apiErr Problem
-		return nil, readAPIError(resp, &apiErr)
-	default:
-		return nil, readAPIError(resp, nil)
-	}
-}
-
-// Initiates a payment on the SumUp Go terminal identified by the reader ID.
-//
-// Use `client_transaction_id` as an idempotency key: retrying the request with the same value returns the result
-// of the original payment instead of creating a duplicate.
-func (c *ReadersClient) CreateGoCheckout(ctx context.Context, merchantCode string, readerID string, body ReadersCreateGoCheckoutParams) (*ReaderPaymentResponse, error) {
-	path := fmt.Sprintf("/v0/merchants/%v/readers/%v/go-checkout", merchantCode, readerID)
-
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
-	if err != nil {
-		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
-	}
-	defer func() {
-		_ = resp.Body.Close()
-	}()
-
-	switch resp.StatusCode {
-	case http.StatusOK:
-		var v ReaderPaymentResponse
-		if err := json.NewDecoder(resp.Body).Decode(&v); err != nil {
-			return nil, fmt.Errorf("decode response: %s", err.Error())
-		}
-
-		return &v, nil
-	case http.StatusBadRequest:
-		var apiErr Problem
-		return nil, readAPIError(resp, &apiErr)
-	case http.StatusUnauthorized:
-		var apiErr Problem
-		return nil, readAPIError(resp, &apiErr)
-	case http.StatusNotFound:
-		var apiErr Problem
-		return nil, readAPIError(resp, &apiErr)
-	case http.StatusUnprocessableEntity:
 		var apiErr Problem
 		return nil, readAPIError(resp, &apiErr)
 	default:

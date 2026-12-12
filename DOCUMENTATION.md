@@ -14,6 +14,7 @@ import "github.com/sumup/sumup-go"
 - [type APIError](<#APIError>)
   - [func \(e \*APIError\) Error\(\) string](<#APIError.Error>)
   - [func \(e \*APIError\) Unwrap\(\) error](<#APIError.Unwrap>)
+- [type Address](<#Address>)
 - [type AddressLegacy](<#AddressLegacy>)
 - [type Affiliate](<#Affiliate>)
 - [type Amount](<#Amount>)
@@ -230,15 +231,12 @@ import "github.com/sumup/sumup-go"
   - [func \(p \*MembershipsListParams\) QueryValues\(\) url.Values](<#MembershipsListParams.QueryValues>)
 - [type MembershipsListResponse](<#MembershipsListResponse>)
 - [type Merchant](<#Merchant>)
-- [type MerchantsAddress](<#MerchantsAddress>)
 - [type MerchantsAttributes](<#MerchantsAttributes>)
 - [type MerchantsClient](<#MerchantsClient>)
   - [func NewMerchantsClient\(c \*client.Client\) \*MerchantsClient](<#NewMerchantsClient>)
   - [func \(c \*MerchantsClient\) Get\(ctx context.Context, merchantCode string\) \(\*Merchant, error\)](<#MerchantsClient.Get>)
   - [func \(c \*MerchantsClient\) GetPerson\(ctx context.Context, merchantCode string, personID string\) \(\*Person, error\)](<#MerchantsClient.GetPerson>)
   - [func \(c \*MerchantsClient\) ListPersons\(ctx context.Context, merchantCode string\) \(\*ListPersonsResponseBody, error\)](<#MerchantsClient.ListPersons>)
-- [type MerchantsPersonalIdentifier](<#MerchantsPersonalIdentifier>)
-- [type MerchantsPersonalIdentifiers](<#MerchantsPersonalIdentifiers>)
 - [type Meta](<#Meta>)
 - [type Metadata](<#Metadata>)
 - [type ModifierItem](<#ModifierItem>)
@@ -265,6 +263,8 @@ import "github.com/sumup/sumup-go"
 - [type Permissions](<#Permissions>)
 - [type Person](<#Person>)
 - [type PersonalDetails](<#PersonalDetails>)
+- [type PersonalIdentifier](<#PersonalIdentifier>)
+- [type PersonalIdentifiers](<#PersonalIdentifiers>)
 - [type PositivePriceAmounts](<#PositivePriceAmounts>)
 - [type PositivePriceWithTaxes](<#PositivePriceWithTaxes>)
 - [type PositiveTaxLine](<#PositiveTaxLine>)
@@ -278,8 +278,10 @@ import "github.com/sumup/sumup-go"
 - [type ReaderCheckoutsClient](<#ReaderCheckoutsClient>)
   - [func NewReaderCheckoutsClient\(c \*client.Client\) \*ReaderCheckoutsClient](<#NewReaderCheckoutsClient>)
   - [func \(c \*ReaderCheckoutsClient\) Create\(ctx context.Context, merchantCode string, readerID string, body ReaderCheckoutsCreateParams\) \(\*CreateReaderCheckoutResponse, error\)](<#ReaderCheckoutsClient.Create>)
+  - [func \(c \*ReaderCheckoutsClient\) CreateOnGo\(ctx context.Context, merchantCode string, readerID string, body ReaderCheckoutsCreateOnGoParams\) \(\*ReaderPaymentResponse, error\)](<#ReaderCheckoutsClient.CreateOnGo>)
   - [func \(c \*ReaderCheckoutsClient\) Get\(ctx context.Context, merchantCode string, readerID string, checkoutID string\) \(\*GetReaderCheckoutResponse, error\)](<#ReaderCheckoutsClient.Get>)
   - [func \(c \*ReaderCheckoutsClient\) Terminate\(ctx context.Context, merchantCode string, readerID string\) error](<#ReaderCheckoutsClient.Terminate>)
+- [type ReaderCheckoutsCreateOnGoParams](<#ReaderCheckoutsCreateOnGoParams>)
 - [type ReaderCheckoutsCreateParams](<#ReaderCheckoutsCreateParams>)
 - [type ReaderCreatedEvent](<#ReaderCreatedEvent>)
 - [type ReaderDeletedEvent](<#ReaderDeletedEvent>)
@@ -299,13 +301,11 @@ import "github.com/sumup/sumup-go"
 - [type ReadersClient](<#ReadersClient>)
   - [func NewReadersClient\(c \*client.Client\) \*ReadersClient](<#NewReadersClient>)
   - [func \(c \*ReadersClient\) Create\(ctx context.Context, merchantCode string, body ReadersCreateParams\) \(\*Reader, error\)](<#ReadersClient.Create>)
-  - [func \(c \*ReadersClient\) CreateGoCheckout\(ctx context.Context, merchantCode string, readerID string, body ReadersCreateGoCheckoutParams\) \(\*ReaderPaymentResponse, error\)](<#ReadersClient.CreateGoCheckout>)
   - [func \(c \*ReadersClient\) Delete\(ctx context.Context, merchantCode string, readerID string\) error](<#ReadersClient.Delete>)
   - [func \(c \*ReadersClient\) Get\(ctx context.Context, merchantCode string, readerID string, params ReadersGetParams\) \(\*Reader, error\)](<#ReadersClient.Get>)
   - [func \(c \*ReadersClient\) GetStatus\(ctx context.Context, merchantCode string, readerID string\) \(\*StatusResponse, error\)](<#ReadersClient.GetStatus>)
   - [func \(c \*ReadersClient\) List\(ctx context.Context, merchantCode string\) \(\*ReadersListResponse, error\)](<#ReadersClient.List>)
   - [func \(c \*ReadersClient\) Update\(ctx context.Context, merchantCode string, readerID string, body ReadersUpdateParams\) \(\*Reader, error\)](<#ReadersClient.Update>)
-- [type ReadersCreateGoCheckoutParams](<#ReadersCreateGoCheckoutParams>)
 - [type ReadersCreateParams](<#ReadersCreateParams>)
 - [type ReadersGetParams](<#ReadersGetParams>)
   - [func \(p \*ReadersGetParams\) HeaderValues\(\) http.Header](<#ReadersGetParams.HeaderValues>)
@@ -642,6 +642,94 @@ func (e *APIError) Unwrap() error
 
 Unwrap returns the typed API body or the response\-reading error.
 
+<a name="Address"></a>
+## type [Address](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L28-L105>)
+
+An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, \`city\` is \`post\_town\`. In the United States, the top\-level administrative unit used in addresses is \`state\`, whereas in Chile it's \`region\`. Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored. The street can be given either as free\-form \`street\_address\` lines or as structured \`street\_name\`, \`building\_number\` and \`additional\_address\_lines\`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed \`street\_address\`. Addresses written with only \`street\_address\` are returned without structured fields.
+
+Locations don't support the structured street fields yet and reject them. Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
+
+```go
+type Address struct {
+    // Further street lines after the street name and building number, for example an apartment. At most one line
+    // is supported.
+    // Max items: 1
+    AdditionalAddressLines []string `json:"additional_address_lines,omitempty"`
+    // In Spain, an autonomous community is the first sub-national level of political and administrative division.
+    // Max length: 60
+    AutonomousCommunity *string `json:"autonomous_community,omitempty"`
+    // The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`
+    // for addresses without a number. Requires `street_name`.
+    // Max length: 10
+    BuildingNumber *string `json:"building_number,omitempty"`
+    // The city of the address.
+    // Max length: 60
+    City *string `json:"city,omitempty"`
+    // In many countries, terms cognate with "commune" are used, referring to the community living in the area and
+    // the common interest. Used in countries such as Chile.
+    // Max length: 60
+    Commune *string `json:"commune,omitempty"`
+    // The ISO3166-1 Alpha-2 code of the address country.
+    // Pattern: ^[A-Z]{2}$
+    Country string `json:"country"`
+    // A county is a geographic region of a country used for administrative or other purposes in some nations. Used
+    // in countries such as Ireland, Romania, etc.
+    // Max length: 60
+    County *string `json:"county,omitempty"`
+    // A department (French: département, Spanish: departamento) is an administrative or political division in
+    // several countries. Used in countries such as Colombia.
+    // Max length: 60
+    Department *string `json:"department,omitempty"`
+    // A district is a type of administrative division that in some countries is managed by the local government. Used
+    // in countries such as Portugal.
+    // Max length: 60
+    District *string `json:"district,omitempty"`
+    // A postal address in Ireland.
+    // Max length: 10
+    Eircode *string `json:"eircode,omitempty"`
+    // A locality represents a suburb or locality as used in postal addresses in Australia.
+    // Max length: 60
+    Locality *string `json:"locality,omitempty"`
+    // A municipality is usually a single administrative division having corporate status and powers of self-government or
+    // jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as
+    // Colombia.
+    // Max length: 60
+    Municipality *string `json:"municipality,omitempty"`
+    // Locality level of the address. Used in countries such as Brazil or Chile.
+    // Max length: 60
+    Neighborhood *string `json:"neighborhood,omitempty"`
+    // The postal code (aka. zip code) of the address.
+    // Max length: 10
+    PostCode *string `json:"post_code,omitempty"`
+    // A post town is a required part of all postal addresses in the United Kingdom and Ireland, and a basic unit
+    // of the postal delivery system.
+    // Max length: 60
+    PostTown *string `json:"post_town,omitempty"`
+    // The province where the address is located. This may not be relevant in some countries.
+    // Max length: 60
+    Province *string `json:"province,omitempty"`
+    // The region where the address is located. This may not be relevant in some countries.
+    // Max length: 60
+    Region *string `json:"region,omitempty"`
+    // Most often, a country has a single state, with various administrative divisions. The term "state" is sometimes
+    // used to refer to the federated polities that make up the federation. Used in countries such as the United States
+    // and Brazil.
+    // Max length: 60
+    State *string `json:"state,omitempty"`
+    // Min items: 1
+    // Max items: 2
+    StreetAddress []string `json:"street_address,omitempty"`
+    // The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is
+    // set. Together with the building number and separator, the composed street line must fit the 100 character database
+    // column.
+    // Max length: 88
+    StreetName *string `json:"street_name,omitempty"`
+    // A US system of postal codes used by the United States Postal Service (USPS).
+    // Max length: 10
+    ZipCode *string `json:"zip_code,omitempty"`
+}
+```
+
 <a name="AddressLegacy"></a>
 ## type [AddressLegacy](<https://github.com/sumup/sumup-go/blob/main/shared.go#L14-L27>)
 
@@ -665,7 +753,7 @@ type AddressLegacy struct {
 ```
 
 <a name="Affiliate"></a>
-## type [Affiliate](<https://github.com/sumup/sumup-go/blob/main/readers.go#L17-L20>)
+## type [Affiliate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L17-L20>)
 
 Affiliate is a schema definition.
 
@@ -677,7 +765,7 @@ type Affiliate struct {
 ```
 
 <a name="Amount"></a>
-## type [Amount](<https://github.com/sumup/sumup-go/blob/main/readers.go#L23-L28>)
+## type [Amount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L23-L28>)
 
 Amount is a schema definition.
 
@@ -700,7 +788,7 @@ type Attributes map[string]any
 ```
 
 <a name="BadRequest"></a>
-## type [BadRequest](<https://github.com/sumup/sumup-go/blob/main/readers.go#L31-L33>)
+## type [BadRequest](<https://github.com/sumup/sumup-go/blob/main/readers.go#L17-L19>)
 
 400 Bad Request
 
@@ -711,7 +799,7 @@ type BadRequest struct {
 ```
 
 <a name="BadRequest.Error"></a>
-### func \(\*BadRequest\) [Error](<https://github.com/sumup/sumup-go/blob/main/readers.go#L55>)
+### func \(\*BadRequest\) [Error](<https://github.com/sumup/sumup-go/blob/main/readers.go#L41>)
 
 ```go
 func (e *BadRequest) Error() string
@@ -720,7 +808,7 @@ func (e *BadRequest) Error() string
 
 
 <a name="BadRequestErrors"></a>
-## type [BadRequestErrors](<https://github.com/sumup/sumup-go/blob/main/readers.go#L36-L41>)
+## type [BadRequestErrors](<https://github.com/sumup/sumup-go/blob/main/readers.go#L22-L27>)
 
 BadRequestErrors is a schema definition.
 
@@ -734,7 +822,7 @@ type BadRequestErrors struct {
 ```
 
 <a name="BadRequestErrorsType"></a>
-## type [BadRequestErrorsType](<https://github.com/sumup/sumup-go/blob/main/readers.go#L44>)
+## type [BadRequestErrorsType](<https://github.com/sumup/sumup-go/blob/main/readers.go#L30>)
 
 Key indicating type of error
 
@@ -756,7 +844,7 @@ const (
 ```
 
 <a name="BasePerson"></a>
-## type [BasePerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L21-L90>)
+## type [BasePerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L112-L181>)
 
 Base schema for a Person associated with a Merchant. This can be a legal representative, business owner \(ultimate beneficial owner\), or an officer. A legal representative is the Person who registered the Merchant with SumUp. They should always have a \`user\_id\`.
 
@@ -776,7 +864,7 @@ type BasePerson struct {
     //
     // Locations don't support the structured street fields yet and reject them.
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-    Address *MerchantsAddress `json:"address,omitempty"`
+    Address *Address `json:"address,omitempty"`
     // Object metadata of a Company or a Person, readable by all clients.
     // Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
     // left unchanged.
@@ -812,7 +900,7 @@ type BasePerson struct {
     ID  string `json:"id"`
     // A list of country-specific personal identifiers.
     // Max items: 5
-    Identifiers MerchantsPersonalIdentifiers `json:"identifiers,omitempty"`
+    Identifiers PersonalIdentifiers `json:"identifiers,omitempty"`
     // The Person's nationality. May be an [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country
     // code, but legacy data may not conform to this standard.
     // Pattern: ^[A-Z]{2}$
@@ -836,7 +924,7 @@ type BasePerson struct {
 ```
 
 <a name="Branding"></a>
-## type [Branding](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L93-L118>)
+## type [Branding](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L184-L209>)
 
 Settings used to apply the Merchant's branding to email receipts, invoices, checkouts, and other products.
 
@@ -870,7 +958,7 @@ type Branding struct {
 ```
 
 <a name="BusinessProfile"></a>
-## type [BusinessProfile](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L121-L158>)
+## type [BusinessProfile](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L212-L249>)
 
 Business information about the merchant. This information will be visible to the merchant's customers.
 
@@ -888,7 +976,7 @@ type BusinessProfile struct {
     //
     // Locations don't support the structured street fields yet and reject them.
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-    Address *MerchantsAddress `json:"address,omitempty"`
+    Address *Address `json:"address,omitempty"`
     // Settings used to apply the Merchant's branding to email receipts, invoices, checkouts, and other products.
     Branding *Branding `json:"branding,omitempty"`
     // The descriptor is the text that your customer sees on their bank account statement.
@@ -1984,7 +2072,7 @@ type CheckoutsUpdateParams = CheckoutUpdateRequest
 ```
 
 <a name="ClassicMerchantIdentifiers"></a>
-## type [ClassicMerchantIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L161-L166>)
+## type [ClassicMerchantIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L252-L257>)
 
 ClassicMerchantIdentifiers is a schema definition.
 
@@ -2167,7 +2255,7 @@ evt_123 members.updated
 </details>
 
 <a name="Company"></a>
-## type [Company](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L171-L208>)
+## type [Company](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L262-L299>)
 
 Information about the company or business. This is legal information that is used for verification.
 
@@ -2177,7 +2265,7 @@ Company documentation: https://developer.sumup.com/tools/glossary/merchant#compa
 type Company struct {
     // The company's primary address.
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-    Address *MerchantsAddress `json:"address,omitempty"`
+    Address *Address `json:"address,omitempty"`
     // Object metadata of a Company or a Person, readable by all clients.
     // Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
     // left unchanged.
@@ -2205,7 +2293,7 @@ type Company struct {
     // A trading address is where your suppliers, banks or customers send you correspondence to. Trading address can
     // be different to the company's registered address (`address`).
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-    TradingAddress *MerchantsAddress `json:"trading_address,omitempty"`
+    TradingAddress *Address `json:"trading_address,omitempty"`
     // HTTP(S) URL of the company's website.
     // Format: uri
     // Min length: 1
@@ -2215,7 +2303,7 @@ type Company struct {
 ```
 
 <a name="CompanyIdentifier"></a>
-## type [CompanyIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L212-L220>)
+## type [CompanyIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L303-L311>)
 
 CompanyIdentifier is a schema definition. Company identifier documentation: https://developer.sumup.com/tools/glossary/merchant#company-identifiers
 
@@ -2232,7 +2320,7 @@ type CompanyIdentifier struct {
 ```
 
 <a name="CompanyIdentifiers"></a>
-## type [CompanyIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L223>)
+## type [CompanyIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L314>)
 
 A list of country\-specific company identifiers.
 
@@ -2241,7 +2329,7 @@ type CompanyIdentifiers []CompanyIdentifier
 ```
 
 <a name="CreateReaderCheckoutError"></a>
-## type [CreateReaderCheckoutError](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L17-L19>)
+## type [CreateReaderCheckoutError](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L31-L33>)
 
 Error description
 
@@ -2252,7 +2340,7 @@ type CreateReaderCheckoutError struct {
 ```
 
 <a name="CreateReaderCheckoutError.Error"></a>
-### func \(\*CreateReaderCheckoutError\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L29>)
+### func \(\*CreateReaderCheckoutError\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L43>)
 
 ```go
 func (e *CreateReaderCheckoutError) Error() string
@@ -2261,7 +2349,7 @@ func (e *CreateReaderCheckoutError) Error() string
 
 
 <a name="CreateReaderCheckoutErrorErrors"></a>
-## type [CreateReaderCheckoutErrorErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L22-L27>)
+## type [CreateReaderCheckoutErrorErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L36-L41>)
 
 CreateReaderCheckoutErrorErrors is a schema definition.
 
@@ -2275,7 +2363,7 @@ type CreateReaderCheckoutErrorErrors struct {
 ```
 
 <a name="CreateReaderCheckoutRequest"></a>
-## type [CreateReaderCheckoutRequest](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L36-L84>)
+## type [CreateReaderCheckoutRequest](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L50-L98>)
 
 Payment details for a Reader Checkout.
 
@@ -2332,7 +2420,7 @@ type CreateReaderCheckoutRequest struct {
 ```
 
 <a name="CreateReaderCheckoutRequestAADE"></a>
-## type [CreateReaderCheckoutRequestAADE](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L90-L97>)
+## type [CreateReaderCheckoutRequestAADE](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L104-L111>)
 
 Optional object containing data for transactions from ERP integrators in Greece that comply with the AADE 1155 protocol. When such regulatory/business requirements apply, this object must be provided and contains the data needed to validate the transaction with the AADE signature provider.
 
@@ -2348,7 +2436,7 @@ type CreateReaderCheckoutRequestAADE struct {
 ```
 
 <a name="CreateReaderCheckoutRequestAffiliate"></a>
-## type [CreateReaderCheckoutRequestAffiliate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L101-L114>)
+## type [CreateReaderCheckoutRequestAffiliate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L115-L128>)
 
 Optional affiliate metadata associated with the checkout's payment. Provide both \`app\_id\` and \`key\` when including this object.
 
@@ -2370,7 +2458,7 @@ type CreateReaderCheckoutRequestAffiliate struct {
 ```
 
 <a name="CreateReaderCheckoutRequestAffiliateTags"></a>
-## type [CreateReaderCheckoutRequestAffiliateTags](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L117>)
+## type [CreateReaderCheckoutRequestAffiliateTags](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L131>)
 
 Optional key\-value metadata associated with the transaction.
 
@@ -2379,7 +2467,7 @@ type CreateReaderCheckoutRequestAffiliateTags map[string]any
 ```
 
 <a name="CreateReaderCheckoutRequestCardType"></a>
-## type [CreateReaderCheckoutRequestCardType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L121>)
+## type [CreateReaderCheckoutRequestCardType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L135>)
 
 The card type of the card used for the transaction. It is required only for some countries \(e.g: Brazil\).
 
@@ -2397,7 +2485,7 @@ const (
 ```
 
 <a name="CreateReaderCheckoutRequestTotalAmount"></a>
-## type [CreateReaderCheckoutRequestTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L132-L138>)
+## type [CreateReaderCheckoutRequestTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L146-L152>)
 
 Amount to charge in minor units. Use the decimal places for the currency. CLP, COP, and HUF use zero decimal places.
 
@@ -2414,7 +2502,7 @@ type CreateReaderCheckoutRequestTotalAmount struct {
 ```
 
 <a name="CreateReaderCheckoutResponse"></a>
-## type [CreateReaderCheckoutResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L141-L143>)
+## type [CreateReaderCheckoutResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L155-L157>)
 
 CreateReaderCheckoutResponse is a schema definition.
 
@@ -2425,7 +2513,7 @@ type CreateReaderCheckoutResponse struct {
 ```
 
 <a name="CreateReaderCheckoutResponseData"></a>
-## type [CreateReaderCheckoutResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L146-L152>)
+## type [CreateReaderCheckoutResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L160-L166>)
 
 CreateReaderCheckoutResponseData is a schema definition.
 
@@ -2440,7 +2528,7 @@ type CreateReaderCheckoutResponseData struct {
 ```
 
 <a name="CreateReaderCheckoutUnprocessableEntity"></a>
-## type [CreateReaderCheckoutUnprocessableEntity](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L155-L157>)
+## type [CreateReaderCheckoutUnprocessableEntity](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L169-L171>)
 
 Unprocessable entity
 
@@ -2451,7 +2539,7 @@ type CreateReaderCheckoutUnprocessableEntity struct {
 ```
 
 <a name="CreateReaderCheckoutUnprocessableEntity.Error"></a>
-### func \(\*CreateReaderCheckoutUnprocessableEntity\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L162>)
+### func \(\*CreateReaderCheckoutUnprocessableEntity\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L176>)
 
 ```go
 func (e *CreateReaderCheckoutUnprocessableEntity) Error() string
@@ -2460,7 +2548,7 @@ func (e *CreateReaderCheckoutUnprocessableEntity) Error() string
 
 
 <a name="CreateReaderCheckoutUnprocessableEntityErrors"></a>
-## type [CreateReaderCheckoutUnprocessableEntityErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L160>)
+## type [CreateReaderCheckoutUnprocessableEntityErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L174>)
 
 CreateReaderCheckoutUnprocessableEntityErrors is a schema definition.
 
@@ -2469,7 +2557,7 @@ type CreateReaderCheckoutUnprocessableEntityErrors map[string]any
 ```
 
 <a name="CreateReaderTerminateError"></a>
-## type [CreateReaderTerminateError](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L169-L171>)
+## type [CreateReaderTerminateError](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L183-L185>)
 
 Error description
 
@@ -2480,7 +2568,7 @@ type CreateReaderTerminateError struct {
 ```
 
 <a name="CreateReaderTerminateError.Error"></a>
-### func \(\*CreateReaderTerminateError\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L181>)
+### func \(\*CreateReaderTerminateError\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L195>)
 
 ```go
 func (e *CreateReaderTerminateError) Error() string
@@ -2489,7 +2577,7 @@ func (e *CreateReaderTerminateError) Error() string
 
 
 <a name="CreateReaderTerminateErrorErrors"></a>
-## type [CreateReaderTerminateErrorErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L174-L179>)
+## type [CreateReaderTerminateErrorErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L188-L193>)
 
 CreateReaderTerminateErrorErrors is a schema definition.
 
@@ -2503,7 +2591,7 @@ type CreateReaderTerminateErrorErrors struct {
 ```
 
 <a name="CreateReaderTerminateUnprocessableEntity"></a>
-## type [CreateReaderTerminateUnprocessableEntity](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L188-L190>)
+## type [CreateReaderTerminateUnprocessableEntity](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L202-L204>)
 
 Unprocessable entity
 
@@ -2514,7 +2602,7 @@ type CreateReaderTerminateUnprocessableEntity struct {
 ```
 
 <a name="CreateReaderTerminateUnprocessableEntity.Error"></a>
-### func \(\*CreateReaderTerminateUnprocessableEntity\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L195>)
+### func \(\*CreateReaderTerminateUnprocessableEntity\) [Error](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L209>)
 
 ```go
 func (e *CreateReaderTerminateUnprocessableEntity) Error() string
@@ -2523,7 +2611,7 @@ func (e *CreateReaderTerminateUnprocessableEntity) Error() string
 
 
 <a name="CreateReaderTerminateUnprocessableEntityErrors"></a>
-## type [CreateReaderTerminateUnprocessableEntityErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L193>)
+## type [CreateReaderTerminateUnprocessableEntityErrors](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L207>)
 
 CreateReaderTerminateUnprocessableEntityErrors is a schema definition.
 
@@ -3647,7 +3735,7 @@ type FinancialPayouts []FinancialPayout
 ```
 
 <a name="GetReaderCheckoutResponse"></a>
-## type [GetReaderCheckoutResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L202-L204>)
+## type [GetReaderCheckoutResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L216-L218>)
 
 GetReaderCheckoutResponse is a schema definition.
 
@@ -3658,7 +3746,7 @@ type GetReaderCheckoutResponse struct {
 ```
 
 <a name="GetReaderCheckoutResponseData"></a>
-## type [GetReaderCheckoutResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L207-L240>)
+## type [GetReaderCheckoutResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L221-L254>)
 
 GetReaderCheckoutResponseData is a schema definition.
 
@@ -3700,7 +3788,7 @@ type GetReaderCheckoutResponseData struct {
 ```
 
 <a name="GetReaderCheckoutResponseDataCardType"></a>
-## type [GetReaderCheckoutResponseDataCardType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L243>)
+## type [GetReaderCheckoutResponseDataCardType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L257>)
 
 Type of the card, or null when no card type was specified.
 
@@ -3718,7 +3806,7 @@ const (
 ```
 
 <a name="GetReaderCheckoutResponseDataPaymentType"></a>
-## type [GetReaderCheckoutResponseDataPaymentType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L251>)
+## type [GetReaderCheckoutResponseDataPaymentType](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L265>)
 
 Type of the payment. Required for some countries
 
@@ -3735,7 +3823,7 @@ const (
 ```
 
 <a name="GetReaderCheckoutResponseDataStatus"></a>
-## type [GetReaderCheckoutResponseDataStatus](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L258>)
+## type [GetReaderCheckoutResponseDataStatus](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L272>)
 
 Current status of the checkout
 
@@ -3755,7 +3843,7 @@ const (
 ```
 
 <a name="GetReaderCheckoutResponseDataTotalAmount"></a>
-## type [GetReaderCheckoutResponseDataTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L271-L277>)
+## type [GetReaderCheckoutResponseDataTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L285-L291>)
 
 The checkout amount. The value uses two decimal places, even for currencies such as CLP that use zero decimal places in the create request.
 
@@ -3858,7 +3946,7 @@ type Link struct {
 ```
 
 <a name="ListPersonsResponseBody"></a>
-## type [ListPersonsResponseBody](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L226-L228>)
+## type [ListPersonsResponseBody](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L317-L319>)
 
 ListPersonsResponseBody is a schema definition.
 
@@ -4422,7 +4510,7 @@ type MembershipsListResponse struct {
 ```
 
 <a name="Merchant"></a>
-## type [Merchant](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L232-L303>)
+## type [Merchant](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L323-L394>)
 
 Merchant is a schema definition. Merchant documentation: https://developer.sumup.com/tools/glossary/merchant
 
@@ -4501,94 +4589,6 @@ type Merchant struct {
 }
 ```
 
-<a name="MerchantsAddress"></a>
-## type [MerchantsAddress](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L317-L394>)
-
-An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, \`city\` is \`post\_town\`. In the United States, the top\-level administrative unit used in addresses is \`state\`, whereas in Chile it's \`region\`. Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored. The street can be given either as free\-form \`street\_address\` lines or as structured \`street\_name\`, \`building\_number\` and \`additional\_address\_lines\`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed \`street\_address\`. Addresses written with only \`street\_address\` are returned without structured fields.
-
-Locations don't support the structured street fields yet and reject them. Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-
-```go
-type MerchantsAddress struct {
-    // Further street lines after the street name and building number, for example an apartment. At most one line
-    // is supported.
-    // Max items: 1
-    AdditionalAddressLines []string `json:"additional_address_lines,omitempty"`
-    // In Spain, an autonomous community is the first sub-national level of political and administrative division.
-    // Max length: 60
-    AutonomousCommunity *string `json:"autonomous_community,omitempty"`
-    // The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N`
-    // for addresses without a number. Requires `street_name`.
-    // Max length: 10
-    BuildingNumber *string `json:"building_number,omitempty"`
-    // The city of the address.
-    // Max length: 60
-    City *string `json:"city,omitempty"`
-    // In many countries, terms cognate with "commune" are used, referring to the community living in the area and
-    // the common interest. Used in countries such as Chile.
-    // Max length: 60
-    Commune *string `json:"commune,omitempty"`
-    // The ISO3166-1 Alpha-2 code of the address country.
-    // Pattern: ^[A-Z]{2}$
-    Country string `json:"country"`
-    // A county is a geographic region of a country used for administrative or other purposes in some nations. Used
-    // in countries such as Ireland, Romania, etc.
-    // Max length: 60
-    County *string `json:"county,omitempty"`
-    // A department (French: département, Spanish: departamento) is an administrative or political division in
-    // several countries. Used in countries such as Colombia.
-    // Max length: 60
-    Department *string `json:"department,omitempty"`
-    // A district is a type of administrative division that in some countries is managed by the local government. Used
-    // in countries such as Portugal.
-    // Max length: 60
-    District *string `json:"district,omitempty"`
-    // A postal address in Ireland.
-    // Max length: 10
-    Eircode *string `json:"eircode,omitempty"`
-    // A locality represents a suburb or locality as used in postal addresses in Australia.
-    // Max length: 60
-    Locality *string `json:"locality,omitempty"`
-    // A municipality is usually a single administrative division having corporate status and powers of self-government or
-    // jurisdiction as granted by national and regional laws to which it is subordinate. Used in countries such as
-    // Colombia.
-    // Max length: 60
-    Municipality *string `json:"municipality,omitempty"`
-    // Locality level of the address. Used in countries such as Brazil or Chile.
-    // Max length: 60
-    Neighborhood *string `json:"neighborhood,omitempty"`
-    // The postal code (aka. zip code) of the address.
-    // Max length: 10
-    PostCode *string `json:"post_code,omitempty"`
-    // A post town is a required part of all postal addresses in the United Kingdom and Ireland, and a basic unit
-    // of the postal delivery system.
-    // Max length: 60
-    PostTown *string `json:"post_town,omitempty"`
-    // The province where the address is located. This may not be relevant in some countries.
-    // Max length: 60
-    Province *string `json:"province,omitempty"`
-    // The region where the address is located. This may not be relevant in some countries.
-    // Max length: 60
-    Region *string `json:"region,omitempty"`
-    // Most often, a country has a single state, with various administrative divisions. The term "state" is sometimes
-    // used to refer to the federated polities that make up the federation. Used in countries such as the United States
-    // and Brazil.
-    // Max length: 60
-    State *string `json:"state,omitempty"`
-    // Min items: 1
-    // Max items: 2
-    StreetAddress []string `json:"street_address,omitempty"`
-    // The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is
-    // set. Together with the building number and separator, the composed street line must fit the 100 character database
-    // column.
-    // Max length: 88
-    StreetName *string `json:"street_name,omitempty"`
-    // A US system of postal codes used by the United States Postal Service (USPS).
-    // Max length: 10
-    ZipCode *string `json:"zip_code,omitempty"`
-}
-```
-
 <a name="MerchantsAttributes"></a>
 ## type [MerchantsAttributes](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L400>)
 
@@ -4647,36 +4647,8 @@ func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) 
 
 Returns the Persons related to a Merchant. Persons documentation: https://developer.sumup.com/tools/models/merchant#persons
 
-<a name="MerchantsPersonalIdentifier"></a>
-## type [MerchantsPersonalIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L403-L411>)
-
-MerchantsPersonalIdentifier is a schema definition.
-
-```go
-type MerchantsPersonalIdentifier struct {
-    // The unique reference for the personal identifier type as defined in the country SDK.
-    // Pattern: ^[a-z]{2}\.[a-z_]+$
-    Ref string `json:"ref"`
-    // The value of the personal identifier.
-    // Min length: 1
-    // Max length: 30
-    Value string `json:"value"`
-}
-```
-
-<a name="MerchantsPersonalIdentifiers"></a>
-## type [MerchantsPersonalIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L416>)
-
-A list of country\-specific personal identifiers.
-
-Max items: 5
-
-```go
-type MerchantsPersonalIdentifiers []MerchantsPersonalIdentifier
-```
-
 <a name="Meta"></a>
-## type [Meta](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L423>)
+## type [Meta](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L407>)
 
 A set of key\-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
 
@@ -4794,7 +4766,7 @@ const (
 ```
 
 <a name="Ownership"></a>
-## type [Ownership](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L426-L433>)
+## type [Ownership](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L410-L417>)
 
 Ownership is a schema definition.
 
@@ -5035,7 +5007,7 @@ type Permissions struct {
 ```
 
 <a name="Person"></a>
-## type [Person](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L436-L505>)
+## type [Person](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L420-L489>)
 
 Person is a schema definition.
 
@@ -5053,7 +5025,7 @@ type Person struct {
     //
     // Locations don't support the structured street fields yet and reject them.
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
-    Address *MerchantsAddress `json:"address,omitempty"`
+    Address *Address `json:"address,omitempty"`
     // Object metadata of a Company or a Person, readable by all clients.
     // Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are
     // left unchanged.
@@ -5089,7 +5061,7 @@ type Person struct {
     ID  string `json:"id"`
     // A list of country-specific personal identifiers.
     // Max items: 5
-    Identifiers MerchantsPersonalIdentifiers `json:"identifiers,omitempty"`
+    Identifiers PersonalIdentifiers `json:"identifiers,omitempty"`
     // The Person's nationality. May be an [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country
     // code, but legacy data may not conform to this standard.
     // Pattern: ^[A-Z]{2}$
@@ -5136,6 +5108,34 @@ type PersonalDetails struct {
     // Max length: 255
     TaxID *string `json:"tax_id,omitempty"`
 }
+```
+
+<a name="PersonalIdentifier"></a>
+## type [PersonalIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L492-L500>)
+
+PersonalIdentifier is a schema definition.
+
+```go
+type PersonalIdentifier struct {
+    // The unique reference for the personal identifier type as defined in the country SDK.
+    // Pattern: ^[a-z]{2}\.[a-z_]+$
+    Ref string `json:"ref"`
+    // The value of the personal identifier.
+    // Min length: 1
+    // Max length: 30
+    Value string `json:"value"`
+}
+```
+
+<a name="PersonalIdentifiers"></a>
+## type [PersonalIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L505>)
+
+A list of country\-specific personal identifiers.
+
+Max items: 5
+
+```go
+type PersonalIdentifiers []PersonalIdentifier
 ```
 
 <a name="PositivePriceAmounts"></a>
@@ -5362,7 +5362,7 @@ type Product struct {
 ```
 
 <a name="Reader"></a>
-## type [Reader](<https://github.com/sumup/sumup-go/blob/main/readers.go#L62-L98>)
+## type [Reader](<https://github.com/sumup/sumup-go/blob/main/readers.go#L48-L84>)
 
 A physical card reader device that can accept in\-person payments.
 
@@ -5407,7 +5407,7 @@ type Reader struct {
 ```
 
 <a name="ReaderCheckoutsClient"></a>
-## type [ReaderCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L284-L286>)
+## type [ReaderCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L337-L339>)
 
 ReaderCheckoutsClient provides access to the ReaderCheckouts API.
 
@@ -5420,7 +5420,7 @@ type ReaderCheckoutsClient struct {
 ```
 
 <a name="NewReaderCheckoutsClient"></a>
-### func [NewReaderCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L288>)
+### func [NewReaderCheckoutsClient](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L341>)
 
 ```go
 func NewReaderCheckoutsClient(c *client.Client) *ReaderCheckoutsClient
@@ -5429,7 +5429,7 @@ func NewReaderCheckoutsClient(c *client.Client) *ReaderCheckoutsClient
 
 
 <a name="ReaderCheckoutsClient.Create"></a>
-### func \(\*ReaderCheckoutsClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L350>)
+### func \(\*ReaderCheckoutsClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L443>)
 
 ```go
 func (c *ReaderCheckoutsClient) Create(ctx context.Context, merchantCode string, readerID string, body ReaderCheckoutsCreateParams) (*CreateReaderCheckoutResponse, error)
@@ -5445,8 +5445,19 @@ There are some caveats when using this endpoint: \* The target device must be on
 
 Optionally include an \`affiliate\` object to attach integrator metadata to the payment. Provide both \`app\_id\` and \`key\` when including this object.
 
+<a name="ReaderCheckoutsClient.CreateOnGo"></a>
+### func \(\*ReaderCheckoutsClient\) [CreateOnGo](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L349>)
+
+```go
+func (c *ReaderCheckoutsClient) CreateOnGo(ctx context.Context, merchantCode string, readerID string, body ReaderCheckoutsCreateOnGoParams) (*ReaderPaymentResponse, error)
+```
+
+Initiates a payment on the SumUp Go terminal identified by the reader ID.
+
+Use \`client\_transaction\_id\` as an idempotency key: retrying the request with the same value returns the result of the original payment instead of creating a duplicate.
+
 <a name="ReaderCheckoutsClient.Get"></a>
-### func \(\*ReaderCheckoutsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L387>)
+### func \(\*ReaderCheckoutsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L480>)
 
 ```go
 func (c *ReaderCheckoutsClient) Get(ctx context.Context, merchantCode string, readerID string, checkoutID string) (*GetReaderCheckoutResponse, error)
@@ -5455,7 +5466,7 @@ func (c *ReaderCheckoutsClient) Get(ctx context.Context, merchantCode string, re
 Get a Checkout for a Reader.
 
 <a name="ReaderCheckoutsClient.Terminate"></a>
-### func \(\*ReaderCheckoutsClient\) [Terminate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L306>)
+### func \(\*ReaderCheckoutsClient\) [Terminate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L399>)
 
 ```go
 func (c *ReaderCheckoutsClient) Terminate(ctx context.Context, merchantCode string, readerID string) error
@@ -5471,8 +5482,17 @@ If a transaction is successfully terminated and \`return\_url\` was provided on 
 
 \*\*Note\*\*: If the target device is a Solo, it must be in version 3.3.28.0 or higher.
 
+<a name="ReaderCheckoutsCreateOnGoParams"></a>
+## type [ReaderCheckoutsCreateOnGoParams](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L330>)
+
+
+
+```go
+type ReaderCheckoutsCreateOnGoParams = ReaderPaymentRequestParams
+```
+
 <a name="ReaderCheckoutsCreateParams"></a>
-## type [ReaderCheckoutsCreateParams](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L279>)
+## type [ReaderCheckoutsCreateParams](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L332>)
 
 
 
@@ -5503,7 +5523,7 @@ type ReaderDeletedEvent struct {
 ```
 
 <a name="ReaderDevice"></a>
-## type [ReaderDevice](<https://github.com/sumup/sumup-go/blob/main/readers.go#L101-L106>)
+## type [ReaderDevice](<https://github.com/sumup/sumup-go/blob/main/readers.go#L87-L92>)
 
 Information about the underlying physical device.
 
@@ -5517,7 +5537,7 @@ type ReaderDevice struct {
 ```
 
 <a name="ReaderDeviceModel"></a>
-## type [ReaderDeviceModel](<https://github.com/sumup/sumup-go/blob/main/readers.go#L109>)
+## type [ReaderDeviceModel](<https://github.com/sumup/sumup-go/blob/main/readers.go#L95>)
 
 Identifier of the model of the device.
 
@@ -5535,7 +5555,7 @@ const (
 ```
 
 <a name="ReaderPaymentRequestParams"></a>
-## type [ReaderPaymentRequestParams](<https://github.com/sumup/sumup-go/blob/main/readers.go#L117-L124>)
+## type [ReaderPaymentRequestParams](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L294-L301>)
 
 ReaderPaymentRequestParams is a schema definition.
 
@@ -5551,7 +5571,7 @@ type ReaderPaymentRequestParams struct {
 ```
 
 <a name="ReaderPaymentRequestParamsAffiliate"></a>
-## type [ReaderPaymentRequestParamsAffiliate](<https://github.com/sumup/sumup-go/blob/main/readers.go#L127-L130>)
+## type [ReaderPaymentRequestParamsAffiliate](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L304-L307>)
 
 ReaderPaymentRequestParamsAffiliate is a schema definition.
 
@@ -5563,7 +5583,7 @@ type ReaderPaymentRequestParamsAffiliate struct {
 ```
 
 <a name="ReaderPaymentRequestParamsTotalAmount"></a>
-## type [ReaderPaymentRequestParamsTotalAmount](<https://github.com/sumup/sumup-go/blob/main/readers.go#L133-L138>)
+## type [ReaderPaymentRequestParamsTotalAmount](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L310-L315>)
 
 ReaderPaymentRequestParamsTotalAmount is a schema definition.
 
@@ -5577,7 +5597,7 @@ type ReaderPaymentRequestParamsTotalAmount struct {
 ```
 
 <a name="ReaderPaymentResponse"></a>
-## type [ReaderPaymentResponse](<https://github.com/sumup/sumup-go/blob/main/readers.go#L141-L143>)
+## type [ReaderPaymentResponse](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L318-L320>)
 
 ReaderPaymentResponse is a schema definition.
 
@@ -5588,7 +5608,7 @@ type ReaderPaymentResponse struct {
 ```
 
 <a name="ReaderPaymentResponseData"></a>
-## type [ReaderPaymentResponseData](<https://github.com/sumup/sumup-go/blob/main/readers.go#L146-L151>)
+## type [ReaderPaymentResponseData](<https://github.com/sumup/sumup-go/blob/main/reader_checkouts.go#L323-L328>)
 
 ReaderPaymentResponseData is a schema definition.
 
@@ -5659,7 +5679,7 @@ type ReaderSettingsUpdateParams = UpdateReaderSettingsRequest
 ```
 
 <a name="ReaderStatus"></a>
-## type [ReaderStatus](<https://github.com/sumup/sumup-go/blob/main/readers.go#L161>)
+## type [ReaderStatus](<https://github.com/sumup/sumup-go/blob/main/readers.go#L110>)
 
 The status of the reader object gives information about the current state of the reader.
 
@@ -5683,7 +5703,7 @@ const (
 ```
 
 <a name="ReadersClient"></a>
-## type [ReadersClient](<https://github.com/sumup/sumup-go/blob/main/readers.go#L324-L328>)
+## type [ReadersClient](<https://github.com/sumup/sumup-go/blob/main/readers.go#L271-L275>)
 
 ReadersClient provides access to the Readers API.
 
@@ -5698,7 +5718,7 @@ type ReadersClient struct {
 ```
 
 <a name="NewReadersClient"></a>
-### func [NewReadersClient](<https://github.com/sumup/sumup-go/blob/main/readers.go#L330>)
+### func [NewReadersClient](<https://github.com/sumup/sumup-go/blob/main/readers.go#L277>)
 
 ```go
 func NewReadersClient(c *client.Client) *ReadersClient
@@ -5707,7 +5727,7 @@ func NewReadersClient(c *client.Client) *ReadersClient
 
 
 <a name="ReadersClient.Create"></a>
-### func \(\*ReadersClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/readers.go#L367>)
+### func \(\*ReadersClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/readers.go#L314>)
 
 ```go
 func (c *ReadersClient) Create(ctx context.Context, merchantCode string, body ReadersCreateParams) (*Reader, error)
@@ -5715,19 +5735,8 @@ func (c *ReadersClient) Create(ctx context.Context, merchantCode string, body Re
 
 Create a new Reader for the merchant account.
 
-<a name="ReadersClient.CreateGoCheckout"></a>
-### func \(\*ReadersClient\) [CreateGoCheckout](<https://github.com/sumup/sumup-go/blob/main/readers.go#L404>)
-
-```go
-func (c *ReadersClient) CreateGoCheckout(ctx context.Context, merchantCode string, readerID string, body ReadersCreateGoCheckoutParams) (*ReaderPaymentResponse, error)
-```
-
-Initiates a payment on the SumUp Go terminal identified by the reader ID.
-
-Use \`client\_transaction\_id\` as an idempotency key: retrying the request with the same value returns the result of the original payment instead of creating a duplicate.
-
 <a name="ReadersClient.Delete"></a>
-### func \(\*ReadersClient\) [Delete](<https://github.com/sumup/sumup-go/blob/main/readers.go#L494>)
+### func \(\*ReadersClient\) [Delete](<https://github.com/sumup/sumup-go/blob/main/readers.go#L401>)
 
 ```go
 func (c *ReadersClient) Delete(ctx context.Context, merchantCode string, readerID string) error
@@ -5736,7 +5745,7 @@ func (c *ReadersClient) Delete(ctx context.Context, merchantCode string, readerI
 Delete a reader.
 
 <a name="ReadersClient.Get"></a>
-### func \(\*ReadersClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/readers.go#L517>)
+### func \(\*ReadersClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/readers.go#L424>)
 
 ```go
 func (c *ReadersClient) Get(ctx context.Context, merchantCode string, readerID string, params ReadersGetParams) (*Reader, error)
@@ -5745,7 +5754,7 @@ func (c *ReadersClient) Get(ctx context.Context, merchantCode string, readerID s
 Retrieve a Reader.
 
 <a name="ReadersClient.GetStatus"></a>
-### func \(\*ReadersClient\) [GetStatus](<https://github.com/sumup/sumup-go/blob/main/readers.go#L460>)
+### func \(\*ReadersClient\) [GetStatus](<https://github.com/sumup/sumup-go/blob/main/readers.go#L367>)
 
 ```go
 func (c *ReadersClient) GetStatus(ctx context.Context, merchantCode string, readerID string) (*StatusResponse, error)
@@ -5766,7 +5775,7 @@ This endpoint allows you to retrieve updates from the connected card reader, inc
 \*\*Note\*\*: If the target device is a Solo, it must be in version 3.3.39.0 or higher.
 
 <a name="ReadersClient.List"></a>
-### func \(\*ReadersClient\) [List](<https://github.com/sumup/sumup-go/blob/main/readers.go#L339>)
+### func \(\*ReadersClient\) [List](<https://github.com/sumup/sumup-go/blob/main/readers.go#L286>)
 
 ```go
 func (c *ReadersClient) List(ctx context.Context, merchantCode string) (*ReadersListResponse, error)
@@ -5775,7 +5784,7 @@ func (c *ReadersClient) List(ctx context.Context, merchantCode string) (*Readers
 List all readers of the merchant.
 
 <a name="ReadersClient.Update"></a>
-### func \(\*ReadersClient\) [Update](<https://github.com/sumup/sumup-go/blob/main/readers.go#L548>)
+### func \(\*ReadersClient\) [Update](<https://github.com/sumup/sumup-go/blob/main/readers.go#L455>)
 
 ```go
 func (c *ReadersClient) Update(ctx context.Context, merchantCode string, readerID string, body ReadersUpdateParams) (*Reader, error)
@@ -5785,17 +5794,8 @@ Updates a reader's name or metadata and returns the updated reader.
 
 Providing \`metadata\` replaces the entire metadata object; include all entries that should be retained. Omitted fields remain unchanged.
 
-<a name="ReadersCreateGoCheckoutParams"></a>
-## type [ReadersCreateGoCheckoutParams](<https://github.com/sumup/sumup-go/blob/main/readers.go#L273>)
-
-
-
-```go
-type ReadersCreateGoCheckoutParams = ReaderPaymentRequestParams
-```
-
 <a name="ReadersCreateParams"></a>
-## type [ReadersCreateParams](<https://github.com/sumup/sumup-go/blob/main/readers.go#L258-L271>)
+## type [ReadersCreateParams](<https://github.com/sumup/sumup-go/blob/main/readers.go#L207-L220>)
 
 ReadersCreateParams is a schema definition.
 
@@ -5817,7 +5817,7 @@ type ReadersCreateParams struct {
 ```
 
 <a name="ReadersGetParams"></a>
-## type [ReadersGetParams](<https://github.com/sumup/sumup-go/blob/main/readers.go#L287-L296>)
+## type [ReadersGetParams](<https://github.com/sumup/sumup-go/blob/main/readers.go#L234-L243>)
 
 ReadersGetParams are query parameters for GetReader.
 
@@ -5835,7 +5835,7 @@ type ReadersGetParams struct {
 ```
 
 <a name="ReadersGetParams.HeaderValues"></a>
-### func \(\*ReadersGetParams\) [HeaderValues](<https://github.com/sumup/sumup-go/blob/main/readers.go#L306>)
+### func \(\*ReadersGetParams\) [HeaderValues](<https://github.com/sumup/sumup-go/blob/main/readers.go#L253>)
 
 ```go
 func (p *ReadersGetParams) HeaderValues() http.Header
@@ -5844,7 +5844,7 @@ func (p *ReadersGetParams) HeaderValues() http.Header
 HeaderValues converts [ReadersGetParams](<#ReadersGetParams>) into \[http.Header\].
 
 <a name="ReadersGetParams.QueryValues"></a>
-### func \(\*ReadersGetParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/readers.go#L299>)
+### func \(\*ReadersGetParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/readers.go#L246>)
 
 ```go
 func (p *ReadersGetParams) QueryValues() url.Values
@@ -5853,7 +5853,7 @@ func (p *ReadersGetParams) QueryValues() url.Values
 QueryValues converts [ReadersGetParams](<#ReadersGetParams>) into \[url.Values\].
 
 <a name="ReadersListResponse"></a>
-## type [ReadersListResponse](<https://github.com/sumup/sumup-go/blob/main/readers.go#L317-L319>)
+## type [ReadersListResponse](<https://github.com/sumup/sumup-go/blob/main/readers.go#L264-L266>)
 
 ReadersListResponse is a schema definition.
 
@@ -5864,7 +5864,7 @@ type ReadersListResponse struct {
 ```
 
 <a name="ReadersUpdateParams"></a>
-## type [ReadersUpdateParams](<https://github.com/sumup/sumup-go/blob/main/readers.go#L276-L284>)
+## type [ReadersUpdateParams](<https://github.com/sumup/sumup-go/blob/main/readers.go#L223-L231>)
 
 ReadersUpdateParams is a schema definition.
 
@@ -7217,7 +7217,7 @@ type SalesSearchParams = SaleSearchRequest
 ```
 
 <a name="StatusResponse"></a>
-## type [StatusResponse](<https://github.com/sumup/sumup-go/blob/main/readers.go#L171-L173>)
+## type [StatusResponse](<https://github.com/sumup/sumup-go/blob/main/readers.go#L120-L122>)
 
 Status of a device
 
@@ -7228,7 +7228,7 @@ type StatusResponse struct {
 ```
 
 <a name="StatusResponseData"></a>
-## type [StatusResponseData](<https://github.com/sumup/sumup-go/blob/main/readers.go#L176-L193>)
+## type [StatusResponseData](<https://github.com/sumup/sumup-go/blob/main/readers.go#L125-L142>)
 
 StatusResponseData is a schema definition.
 
@@ -7254,7 +7254,7 @@ type StatusResponseData struct {
 ```
 
 <a name="StatusResponseDataConnectionType"></a>
-## type [StatusResponseDataConnectionType](<https://github.com/sumup/sumup-go/blob/main/readers.go#L196>)
+## type [StatusResponseDataConnectionType](<https://github.com/sumup/sumup-go/blob/main/readers.go#L145>)
 
 Type of connection used by the device
 
@@ -7277,7 +7277,7 @@ const (
 ```
 
 <a name="StatusResponseDataState"></a>
-## type [StatusResponseDataState](<https://github.com/sumup/sumup-go/blob/main/readers.go#L209>)
+## type [StatusResponseDataState](<https://github.com/sumup/sumup-go/blob/main/readers.go#L158>)
 
 Latest state of the device
 
@@ -7299,7 +7299,7 @@ const (
 ```
 
 <a name="StatusResponseDataStatus"></a>
-## type [StatusResponseDataStatus](<https://github.com/sumup/sumup-go/blob/main/readers.go#L221>)
+## type [StatusResponseDataStatus](<https://github.com/sumup/sumup-go/blob/main/readers.go#L170>)
 
 Status of a device
 
@@ -8653,7 +8653,7 @@ FetchObject retrieves the latest resource using the client that parsed the notif
 The URL must have the SumUp API origin. Its path and query are resolved against the client's configured base URL; URL credentials and fragments are ignored. Requests use the client's authentication and transport, with redirects disabled. API failures return an \*APIError, which may wrap a \*Problem for deleted resources.
 
 <a name="Unauthorized"></a>
-## type [Unauthorized](<https://github.com/sumup/sumup-go/blob/main/readers.go#L229-L231>)
+## type [Unauthorized](<https://github.com/sumup/sumup-go/blob/main/readers.go#L178-L180>)
 
 401 Unauthorized
 
@@ -8664,7 +8664,7 @@ type Unauthorized struct {
 ```
 
 <a name="Unauthorized.Error"></a>
-### func \(\*Unauthorized\) [Error](<https://github.com/sumup/sumup-go/blob/main/readers.go#L251>)
+### func \(\*Unauthorized\) [Error](<https://github.com/sumup/sumup-go/blob/main/readers.go#L200>)
 
 ```go
 func (e *Unauthorized) Error() string
@@ -8673,7 +8673,7 @@ func (e *Unauthorized) Error() string
 
 
 <a name="UnauthorizedErrors"></a>
-## type [UnauthorizedErrors](<https://github.com/sumup/sumup-go/blob/main/readers.go#L234-L240>)
+## type [UnauthorizedErrors](<https://github.com/sumup/sumup-go/blob/main/readers.go#L183-L189>)
 
 UnauthorizedErrors is a schema definition.
 
@@ -8688,7 +8688,7 @@ type UnauthorizedErrors struct {
 ```
 
 <a name="UnauthorizedErrorsType"></a>
-## type [UnauthorizedErrorsType](<https://github.com/sumup/sumup-go/blob/main/readers.go#L244>)
+## type [UnauthorizedErrorsType](<https://github.com/sumup/sumup-go/blob/main/readers.go#L193>)
 
 Key indicating type of error. Present only for typed 401 responses \(e.g. invalid token, invalid password\). Absent for generic unauthorized responses.
 
@@ -9225,7 +9225,7 @@ const APIVersion = "1.0.0"
 <a name="Version"></a>
 
 ```go
-const Version = "0.22.2" // x-release-please-version
+const Version = "0.23.0" // x-release-please-version
 ```
 
 # nullable
