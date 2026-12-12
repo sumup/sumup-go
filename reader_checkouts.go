@@ -13,6 +13,20 @@ import (
 	"github.com/sumup/sumup-go/nullable"
 )
 
+// Affiliate is a schema definition.
+type Affiliate struct {
+	AppID string `json:"app_id"`
+	Key   string `json:"key"`
+}
+
+// Amount is a schema definition.
+type Amount struct {
+	// Currency ISO 4217 code
+	Currency string `json:"currency"`
+	// Amount in minor units (e.g. cents).
+	Value int `json:"value"`
+}
+
 // Error description
 type CreateReaderCheckoutError struct {
 	Errors CreateReaderCheckoutErrorErrors `json:"errors"`
@@ -276,6 +290,45 @@ type GetReaderCheckoutResponseDataTotalAmount struct {
 	Value int `json:"value"`
 }
 
+// ReaderPaymentRequestParams is a schema definition.
+type ReaderPaymentRequestParams struct {
+	Affiliate *ReaderPaymentRequestParamsAffiliate `json:"affiliate,omitempty"`
+	// Caller-supplied correlation identifier, used as the idempotency key.
+	ClientTransactionID string `json:"client_transaction_id"`
+	// Portion of total_amount that is a tip, in minor units.
+	TipAmount   *int                                  `json:"tip_amount,omitempty"`
+	TotalAmount ReaderPaymentRequestParamsTotalAmount `json:"total_amount"`
+}
+
+// ReaderPaymentRequestParamsAffiliate is a schema definition.
+type ReaderPaymentRequestParamsAffiliate struct {
+	AppID string `json:"app_id"`
+	Key   string `json:"key"`
+}
+
+// ReaderPaymentRequestParamsTotalAmount is a schema definition.
+type ReaderPaymentRequestParamsTotalAmount struct {
+	// Currency ISO 4217 code
+	Currency string `json:"currency"`
+	// Amount in minor units (e.g. cents).
+	Value int `json:"value"`
+}
+
+// ReaderPaymentResponse is a schema definition.
+type ReaderPaymentResponse struct {
+	Data *ReaderPaymentResponseData `json:"data,omitempty"`
+}
+
+// ReaderPaymentResponseData is a schema definition.
+type ReaderPaymentResponseData struct {
+	// Caller-supplied correlation identifier that was provided in the request.
+	ClientTransactionID *string `json:"client_transaction_id,omitempty"`
+	// Transaction code returned by the acquirer/processing entity after processing the transaction.
+	TransactionCode *string `json:"transaction_code,omitempty"`
+}
+
+type ReaderCheckoutsCreateOnGoParams = ReaderPaymentRequestParams
+
 type ReaderCheckoutsCreateParams = CreateReaderCheckoutRequest
 
 // ReaderCheckoutsClient provides access to the ReaderCheckouts API.
@@ -287,6 +340,46 @@ type ReaderCheckoutsClient struct {
 
 func NewReaderCheckoutsClient(c *client.Client) *ReaderCheckoutsClient {
 	return &ReaderCheckoutsClient{c: c}
+}
+
+// Initiates a payment on the SumUp Go terminal identified by the reader ID.
+//
+// Use `client_transaction_id` as an idempotency key: retrying the request with the same value returns the result
+// of the original payment instead of creating a duplicate.
+func (c *ReaderCheckoutsClient) CreateOnGo(ctx context.Context, merchantCode string, readerID string, body ReaderCheckoutsCreateOnGoParams) (*ReaderPaymentResponse, error) {
+	path := fmt.Sprintf("/v0/merchants/%v/readers/%v/go-checkout", merchantCode, readerID)
+
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
+	if err != nil {
+		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
+	}
+	defer func() {
+		_ = resp.Body.Close()
+	}()
+
+	switch resp.StatusCode {
+	case http.StatusOK:
+		var v ReaderPaymentResponse
+		if err := json.NewDecoder(resp.Body).Decode(&v); err != nil {
+			return nil, fmt.Errorf("decode response: %s", err.Error())
+		}
+
+		return &v, nil
+	case http.StatusBadRequest:
+		var apiErr Problem
+		return nil, readAPIError(resp, &apiErr)
+	case http.StatusUnauthorized:
+		var apiErr Problem
+		return nil, readAPIError(resp, &apiErr)
+	case http.StatusNotFound:
+		var apiErr Problem
+		return nil, readAPIError(resp, &apiErr)
+	case http.StatusUnprocessableEntity:
+		var apiErr Problem
+		return nil, readAPIError(resp, &apiErr)
+	default:
+		return nil, readAPIError(resp, nil)
+	}
 }
 
 // Terminate a Reader Checkout stops the current transaction on the target device.
