@@ -29,7 +29,7 @@ type Role struct {
 	// User-defined name of the role.
 	Name string `json:"name"`
 	// List of permission granted by this role.
-	// Max items: 100
+	// Max items: 256
 	Permissions []string `json:"permissions"`
 	// The timestamp of when the role was last updated.
 	UpdatedAt time.Time `json:"updated_at"`
@@ -47,7 +47,7 @@ type RolesCreateParams struct {
 	Name string `json:"name"`
 	// User's permissions.
 	// Min items: 1
-	// Max items: 100
+	// Max items: 256
 	Permissions []string `json:"permissions"`
 }
 
@@ -59,7 +59,7 @@ type RolesUpdateParams struct {
 	Name *string `json:"name,omitempty"`
 	// User's permissions.
 	// Min items: 1
-	// Max items: 100
+	// Max items: 256
 	Permissions []string `json:"permissions,omitempty"`
 }
 

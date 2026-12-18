@@ -409,6 +409,7 @@ import "github.com/sumup/sumup-go"
 - [type TransactionCheckoutInfo](<#TransactionCheckoutInfo>)
 - [type TransactionEvent](<#TransactionEvent>)
 - [type TransactionEventDetails](<#TransactionEventDetails>)
+- [type TransactionEventDetailsStatus](<#TransactionEventDetailsStatus>)
 - [type TransactionEventStatus](<#TransactionEventStatus>)
 - [type TransactionEventType](<#TransactionEventType>)
 - [type TransactionFull](<#TransactionFull>)
@@ -6261,7 +6262,7 @@ type Role struct {
     // User-defined name of the role.
     Name string `json:"name"`
     // List of permission granted by this role.
-    // Max items: 100
+    // Max items: 256
     Permissions []string `json:"permissions"`
     // The timestamp of when the role was last updated.
     UpdatedAt time.Time `json:"updated_at"`
@@ -6387,7 +6388,7 @@ type RolesCreateParams struct {
     Name string `json:"name"`
     // User's permissions.
     // Min items: 1
-    // Max items: 100
+    // Max items: 256
     Permissions []string `json:"permissions"`
 }
 ```
@@ -6416,7 +6417,7 @@ type RolesUpdateParams struct {
     Name *string `json:"name,omitempty"`
     // User's permissions.
     // Min items: 1
-    // Max items: 100
+    // Max items: 256
     Permissions []string `json:"permissions,omitempty"`
 }
 ```
@@ -7758,7 +7759,7 @@ type TransactionEvent struct {
 ```
 
 <a name="TransactionEventDetails"></a>
-## type [TransactionEventDetails](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L196-L241>)
+## type [TransactionEventDetails](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L196-L226>)
 
 Detailed information about a transaction event.
 
@@ -7788,27 +7789,47 @@ type TransactionEventDetails struct {
     // Consecutive number of the installment that is paid. Applicable only to payout events, i.e. `event_type =
     // PAYOUT`.
     InstallmentNumber *int `json:"installment_number,omitempty"`
-    // Status of the transaction event.
-    //
-    // Not every value is used for every event type.
-    //
-    // - `PENDING`: The event has been created but is not final yet. Used for events that are still being processed and
-    // whose final outcome is not known yet.
-    // - `SCHEDULED`: The event is planned for a future payout cycle but has not been executed yet. This applies to
-    // payout events before money is actually sent out.
-    // - `RECONCILED`: The underlying payment has been matched with settlement data and is ready to continue through
-    // payout processing, but the funds have not been paid out yet. This applies to payout events.
-    // - `PAID_OUT`: The payout event has been completed and the funds were included in a merchant payout.
-    // - `REFUNDED`: A refund event has been accepted and recorded in the refund flow. This is the status returned for
-    // refund events once the transaction amount is being or has been returned to the payer.
-    // - `SUCCESSFUL`: The event completed successfully. Use this as the generic terminal success status for event
-    // types that do not expose a more specific business outcome such as `PAID_OUT` or `REFUNDED`.
-    // - `FAILED`: The event could not be completed. Typical examples are a payout that could not be executed or
-    // an event that was rejected during processing.
-    Status *TransactionEventStatus `json:"status,omitempty"`
+    // Status of a detailed transaction event in `transaction_events`.
+    // For example, a payout can have status `PAYOUT_CREATED` here while its status in `events` is `SCHEDULED`.
+    Status *TransactionEventDetailsStatus `json:"status,omitempty"`
     // Date and time of the transaction event.
     Timestamp *time.Time `json:"timestamp,omitempty"`
 }
+```
+
+<a name="TransactionEventDetailsStatus"></a>
+## type [TransactionEventDetailsStatus](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L230>)
+
+Status of a detailed transaction event in \`transaction\_events\`. For example, a payout can have status \`PAYOUT\_CREATED\` here while its status in \`events\` is \`SCHEDULED\`.
+
+```go
+type TransactionEventDetailsStatus string
+```
+
+<a name="TransactionEventDetailsStatusAuth"></a>
+
+```go
+const (
+    TransactionEventDetailsStatusAuth                TransactionEventDetailsStatus = "AUTH"
+    TransactionEventDetailsStatusChargeBack          TransactionEventDetailsStatus = "CHARGE_BACK"
+    TransactionEventDetailsStatusChargebackCollected TransactionEventDetailsStatus = "CHARGEBACK_COLLECTED"
+    TransactionEventDetailsStatusChargebackReversal  TransactionEventDetailsStatus = "CHARGEBACK_REVERSAL"
+    TransactionEventDetailsStatusMismatched          TransactionEventDetailsStatus = "MISMATCHED"
+    TransactionEventDetailsStatusNonCollection       TransactionEventDetailsStatus = "NON_COLLECTION"
+    TransactionEventDetailsStatusPaidOut             TransactionEventDetailsStatus = "PAID_OUT"
+    TransactionEventDetailsStatusPayoutCalculated    TransactionEventDetailsStatus = "PAYOUT_CALCULATED"
+    TransactionEventDetailsStatusPayoutCreated       TransactionEventDetailsStatus = "PAYOUT_CREATED"
+    TransactionEventDetailsStatusPayoutFailed        TransactionEventDetailsStatus = "PAYOUT_FAILED"
+    TransactionEventDetailsStatusPending             TransactionEventDetailsStatus = "PENDING"
+    TransactionEventDetailsStatusReconciled          TransactionEventDetailsStatus = "RECONCILED"
+    TransactionEventDetailsStatusRefundPending       TransactionEventDetailsStatus = "REFUND_PENDING"
+    TransactionEventDetailsStatusRefunded            TransactionEventDetailsStatus = "REFUNDED"
+    TransactionEventDetailsStatusReportedFraud       TransactionEventDetailsStatus = "REPORTED_FRAUD"
+    TransactionEventDetailsStatusRetrievalRequest    TransactionEventDetailsStatus = "RETRIEVAL_REQUEST"
+    TransactionEventDetailsStatusSettled             TransactionEventDetailsStatus = "SETTLED"
+    TransactionEventDetailsStatusSettledForDeclined  TransactionEventDetailsStatus = "SETTLED_FOR_DECLINED"
+    TransactionEventDetailsStatusWithheld            TransactionEventDetailsStatus = "WITHHELD"
+)
 ```
 
 <a name="TransactionEventStatus"></a>
@@ -7861,7 +7882,7 @@ const (
 ```
 
 <a name="TransactionFull"></a>
-## type [TransactionFull](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L244-L362>)
+## type [TransactionFull](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L255-L373>)
 
 Full transaction resource with checkout, payout, and event details.
 
@@ -7988,7 +8009,7 @@ type TransactionFull struct {
 ```
 
 <a name="TransactionFullLocation"></a>
-## type [TransactionFullLocation](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L374-L385>)
+## type [TransactionFullLocation](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L385-L396>)
 
 Details of the payment location as received from the payment terminal.
 
@@ -8008,7 +8029,7 @@ type TransactionFullLocation struct {
 ```
 
 <a name="TransactionFullPayoutPlan"></a>
-## type [TransactionFullPayoutPlan](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L365>)
+## type [TransactionFullPayoutPlan](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L376>)
 
 Payout plan of the registered user at the time when the transaction was made.
 
@@ -8027,7 +8048,7 @@ const (
 ```
 
 <a name="TransactionFullPayoutType"></a>
-## type [TransactionFullPayoutType](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L388>)
+## type [TransactionFullPayoutType](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L399>)
 
 Payout type for the transaction.
 
@@ -8045,7 +8066,7 @@ const (
 ```
 
 <a name="TransactionFullProcessA"></a>
-## type [TransactionFullProcessA](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L396>)
+## type [TransactionFullProcessA](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L407>)
 
 Whether the transaction was processed as credit or debit.
 
@@ -8063,7 +8084,7 @@ const (
 ```
 
 <a name="TransactionFullSimplePaymentType"></a>
-## type [TransactionFullSimplePaymentType](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L404>)
+## type [TransactionFullSimplePaymentType](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L415>)
 
 Simple name of the payment type.
 
@@ -8093,7 +8114,7 @@ const (
 ```
 
 <a name="TransactionFullSimpleStatus"></a>
-## type [TransactionFullSimpleStatus](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L437>)
+## type [TransactionFullSimpleStatus](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L448>)
 
 High\-level status of the transaction from the merchant's perspective.
 
@@ -8123,7 +8144,7 @@ const (
 ```
 
 <a name="TransactionFullVATRate"></a>
-## type [TransactionFullVATRate](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L453-L466>)
+## type [TransactionFullVATRate](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L464-L477>)
 
 TransactionFullVATRate is a schema definition.
 
@@ -8145,7 +8166,7 @@ type TransactionFullVATRate struct {
 ```
 
 <a name="TransactionFullVerificationMethod"></a>
-## type [TransactionFullVerificationMethod](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L469>)
+## type [TransactionFullVerificationMethod](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L480>)
 
 Verification method used for the transaction.
 
@@ -8167,7 +8188,7 @@ const (
 ```
 
 <a name="TransactionHistory"></a>
-## type [TransactionHistory](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L481-L539>)
+## type [TransactionHistory](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L492-L550>)
 
 Transaction entry returned in history listing responses.
 
@@ -8234,7 +8255,7 @@ type TransactionHistory struct {
 ```
 
 <a name="TransactionHistoryPayoutPlan"></a>
-## type [TransactionHistoryPayoutPlan](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L542>)
+## type [TransactionHistoryPayoutPlan](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L553>)
 
 Payout plan of the registered user at the time when the transaction was made.
 
@@ -8253,7 +8274,7 @@ const (
 ```
 
 <a name="TransactionHistoryPayoutType"></a>
-## type [TransactionHistoryPayoutType](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L551>)
+## type [TransactionHistoryPayoutType](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L562>)
 
 Payout type.
 
@@ -8271,7 +8292,7 @@ const (
 ```
 
 <a name="TransactionHistoryType"></a>
-## type [TransactionHistoryType](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L559>)
+## type [TransactionHistoryType](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L570>)
 
 Type of the transaction for the registered user specified in the \`user\` property.
 
@@ -8290,7 +8311,7 @@ const (
 ```
 
 <a name="TransactionMixinHistory"></a>
-## type [TransactionMixinHistory](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L568-L581>)
+## type [TransactionMixinHistory](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L579-L592>)
 
 Additional transaction fields used by history and detailed views.
 
@@ -8312,7 +8333,7 @@ type TransactionMixinHistory struct {
 ```
 
 <a name="TransactionMixinHistoryPayoutPlan"></a>
-## type [TransactionMixinHistoryPayoutPlan](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L584>)
+## type [TransactionMixinHistoryPayoutPlan](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L595>)
 
 Payout plan of the registered user at the time when the transaction was made.
 
@@ -8354,7 +8375,7 @@ const (
 ```
 
 <a name="TransactionsClient"></a>
-## type [TransactionsClient](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L807-L809>)
+## type [TransactionsClient](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L818-L820>)
 
 TransactionsClient provides access to the Transactions API.
 
@@ -8373,7 +8394,7 @@ type TransactionsClient struct {
 ```
 
 <a name="NewTransactionsClient"></a>
-### func [NewTransactionsClient](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L811>)
+### func [NewTransactionsClient](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L822>)
 
 ```go
 func NewTransactionsClient(c *client.Client) *TransactionsClient
@@ -8382,7 +8403,7 @@ func NewTransactionsClient(c *client.Client) *TransactionsClient
 
 
 <a name="TransactionsClient.Get"></a>
-### func \(\*TransactionsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L857>)
+### func \(\*TransactionsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L868>)
 
 ```go
 func (c *TransactionsClient) Get(ctx context.Context, merchantCode string, params TransactionsGetParams) (*TransactionFull, error)
@@ -8391,7 +8412,7 @@ func (c *TransactionsClient) Get(ctx context.Context, merchantCode string, param
 Retrieves the full details of an identified transaction. The transaction resource is identified by a query parameter and \*one\* of following parameters is required: \- \`id\` \- \`transaction\_code\` \- \`foreign\_transaction\_id\` \- \`client\_transaction\_id\`
 
 <a name="TransactionsClient.List"></a>
-### func \(\*TransactionsClient\) [List](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L821>)
+### func \(\*TransactionsClient\) [List](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L832>)
 
 ```go
 func (c *TransactionsClient) List(ctx context.Context, merchantCode string, params TransactionsListParams) (*TransactionsListResponse, error)
@@ -8402,7 +8423,7 @@ Lists transaction history for the merchant, with optional filters for payment ty
 To request another page, use the query string from the relevant link's \`href\` with this history endpoint. Use \`changes\_since\` when retrieving transactions modified since a previous synchronization, including transactions created earlier whose status has changed.
 
 <a name="TransactionsClient.Refund"></a>
-### func \(\*TransactionsClient\) [Refund](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L892>)
+### func \(\*TransactionsClient\) [Refund](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L903>)
 
 ```go
 func (c *TransactionsClient) Refund(ctx context.Context, merchantCode string, transactionID string, body TransactionsRefundParams) (*TransactionsRefundResponse, error)
@@ -8413,7 +8434,7 @@ Refunds a transaction identified by its SumUp transaction ID. Omit the request b
 Retrieve the transaction afterwards to inspect its refunded amount and refund events. The transaction must be eligible for a refund; see the error responses for invalid amounts, permissions, and processing failures.
 
 <a name="TransactionsGetParams"></a>
-## type [TransactionsGetParams](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L737-L746>)
+## type [TransactionsGetParams](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L748-L757>)
 
 TransactionsGetParams are query parameters for GetTransactionV2.1.
 
@@ -8431,7 +8452,7 @@ type TransactionsGetParams struct {
 ```
 
 <a name="TransactionsGetParams.QueryValues"></a>
-### func \(\*TransactionsGetParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L749>)
+### func \(\*TransactionsGetParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L760>)
 
 ```go
 func (p *TransactionsGetParams) QueryValues() url.Values
@@ -8440,7 +8461,7 @@ func (p *TransactionsGetParams) QueryValues() url.Values
 QueryValues converts [TransactionsGetParams](<#TransactionsGetParams>) into \[url.Values\].
 
 <a name="TransactionsHistoryLink"></a>
-## type [TransactionsHistoryLink](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L593-L599>)
+## type [TransactionsHistoryLink](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L604-L610>)
 
 Hypermedia link used for transaction history pagination.
 
@@ -8455,7 +8476,7 @@ type TransactionsHistoryLink struct {
 ```
 
 <a name="TransactionsListOrder"></a>
-## type [TransactionsListOrder](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L611>)
+## type [TransactionsListOrder](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L622>)
 
 TransactionsListOrder is a schema definition. Default: ascending
 
@@ -8473,7 +8494,7 @@ const (
 ```
 
 <a name="TransactionsListParams"></a>
-## type [TransactionsListParams](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L639-L675>)
+## type [TransactionsListParams](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L650-L686>)
 
 TransactionsListParams are query parameters for ListTransactionsV2.1.
 
@@ -8518,7 +8539,7 @@ type TransactionsListParams struct {
 ```
 
 <a name="TransactionsListParams.QueryValues"></a>
-### func \(\*TransactionsListParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L678>)
+### func \(\*TransactionsListParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L689>)
 
 ```go
 func (p *TransactionsListParams) QueryValues() url.Values
@@ -8527,7 +8548,7 @@ func (p *TransactionsListParams) QueryValues() url.Values
 QueryValues converts [TransactionsListParams](<#TransactionsListParams>) into \[url.Values\].
 
 <a name="TransactionsListResponse"></a>
-## type [TransactionsListResponse](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L772-L777>)
+## type [TransactionsListResponse](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L783-L788>)
 
 TransactionsListResponse is a schema definition.
 
@@ -8541,7 +8562,7 @@ type TransactionsListResponse struct {
 ```
 
 <a name="TransactionsListStatusesItem"></a>
-## type [TransactionsListStatusesItem](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L619>)
+## type [TransactionsListStatusesItem](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L630>)
 
 TransactionsListStatusesItem is a schema definition.
 
@@ -8562,7 +8583,7 @@ const (
 ```
 
 <a name="TransactionsListTypesItem"></a>
-## type [TransactionsListTypesItem](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L630>)
+## type [TransactionsListTypesItem](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L641>)
 
 TransactionsListTypesItem is a schema definition.
 
@@ -8581,7 +8602,7 @@ const (
 ```
 
 <a name="TransactionsRefundParams"></a>
-## type [TransactionsRefundParams](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L602-L607>)
+## type [TransactionsRefundParams](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L613-L618>)
 
 Optional amount for partial refunds of transactions.
 
@@ -8595,7 +8616,7 @@ type TransactionsRefundParams struct {
 ```
 
 <a name="TransactionsRefundResponse"></a>
-## type [TransactionsRefundResponse](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L780>)
+## type [TransactionsRefundResponse](<https://github.com/sumup/sumup-go/blob/main/transactions.go#L791>)
 
 TransactionsRefundResponse is a schema definition.
 
