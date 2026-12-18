@@ -266,6 +266,7 @@ func (b *Builder) sampleTypeRegistry() sampleTypeRegistry {
 }
 
 type sampleRenderer struct {
+	usesPtr  bool
 	builder  *Builder
 	registry sampleTypeRegistry
 	imports  map[string]struct{}
@@ -344,6 +345,9 @@ func (r *sampleRenderer) render(
 	source.WriteString("package main\n\n")
 	source.WriteString(r.importBlock())
 	source.WriteString("\n")
+	if r.usesPtr {
+		source.WriteString("func ptr[T any](v T) *T { return &v }\n\n")
+	}
 	source.WriteString(body.String())
 	formatted, err := format.Source(source.Bytes())
 	if err != nil {
@@ -513,7 +517,8 @@ func (r *sampleRenderer) pointerValue(typeName, expression string) string {
 			expression = fmt.Sprintf("%s(%s)", typeName, expression)
 		}
 	}
-	return fmt.Sprintf("new(%s)", expression)
+	r.usesPtr = true
+	return fmt.Sprintf("ptr(%s)", expression)
 }
 
 func (r *sampleRenderer) sliceValue(

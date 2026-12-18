@@ -59,11 +59,11 @@ func TestBuilder_Samples(t *testing.T) {
 		if !strings.Contains(createCheckout.Source, `CheckoutReference: "b50pr914-6k0e-3091-a592-890010285b3d"`) {
 			t.Fatalf("CreateCheckout sample does not use the OpenAPI example:\n%s", createCheckout.Source)
 		}
-		if !strings.Contains(createCheckout.Source, `new("A sample checkout")`) {
-			t.Fatalf("CreateCheckout sample does not use new for a pointer value:\n%s", createCheckout.Source)
+		if !strings.Contains(createCheckout.Source, `ptr("A sample checkout")`) {
+			t.Fatalf("CreateCheckout sample does not use ptr for a pointer value:\n%s", createCheckout.Source)
 		}
-		if !strings.Contains(createCheckout.Source, `HostedCheckout: new(sumup.HostedCheckout{`) {
-			t.Fatalf("CreateCheckout sample does not use new for a pointer to a struct:\n%s", createCheckout.Source)
+		if !strings.Contains(createCheckout.Source, `HostedCheckout: ptr(sumup.HostedCheckout{`) {
+			t.Fatalf("CreateCheckout sample does not use ptr for a pointer to a struct:\n%s", createCheckout.Source)
 		}
 		checkout := sampleByID(t, catalog.Samples, "CreateCheckout.Checkout")
 		if !strings.Contains(checkout.Source, "time.Date(") {
@@ -222,7 +222,7 @@ func compileSamples(t *testing.T, repositoryRoot string, samples []Sample) {
 	dir := t.TempDir()
 	module := fmt.Sprintf(`module generated-samples
 
-go 1.26.0
+go 1.25.0
 
 require github.com/sumup/sumup-go v0.0.0
 
