@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.23.1](https://github.com/sumup/sumup-go/compare/v0.23.0...v0.23.1) (2026-12-23)
+
+
+### Chores
+
+* **deps:** bump github.com/pb33f/libopenapi from 0.45.1 to 0.45.2 in /internal/cmd/codegen ([#398](https://github.com/sumup/sumup-go/issues/398)) ([a1bddb0](https://github.com/sumup/sumup-go/commit/a1bddb000ef42bf5995caa13377bed2f5a35b5b2))
+* **deps:** bump github.com/pb33f/libopenapi from 0.45.2 to 0.45.4 in /internal/cmd/codegen ([#404](https://github.com/sumup/sumup-go/issues/404)) ([bf8163b](https://github.com/sumup/sumup-go/commit/bf8163ba8eaed760170e5bdf1ec3e1f8cbf240d8))
+* **deps:** bump github/codeql-action/upload-sarif from 4.39.5 to 4.39.6 ([#401](https://github.com/sumup/sumup-go/issues/401)) ([dcb5475](https://github.com/sumup/sumup-go/commit/dcb5475c8b395e23c986b99abf07093dadb268b8))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([#403](https://github.com/sumup/sumup-go/issues/403)) ([68a4d14](https://github.com/sumup/sumup-go/commit/68a4d14a3575b7fd1ed64a50223b424475889f68))
+* **deps:** bump reviewdog/action-actionlint from 1.84.1 to 1.85.0 ([#397](https://github.com/sumup/sumup-go/issues/397)) ([275f5cb](https://github.com/sumup/sumup-go/commit/275f5cb0bfe0114bae7d7998b0fd3932166058a6))
+* **deps:** bump reviewdog/action-actionlint from 1.85.0 to 1.85.1 ([#402](https://github.com/sumup/sumup-go/issues/402)) ([3b66e7a](https://github.com/sumup/sumup-go/commit/3b66e7a68a7573e3bb9a6db90541d31b3d50d372))
+* synced file(s) with sumup/apis ([#395](https://github.com/sumup/sumup-go/issues/395)) ([b957c71](https://github.com/sumup/sumup-go/commit/b957c71bff2006c84003448aa5d3bf0bbe0a9820))
+* synced file(s) with sumup/apis ([#399](https://github.com/sumup/sumup-go/issues/399)) ([86ddd84](https://github.com/sumup/sumup-go/commit/86ddd8405eafad1dc2080d2d86eb10b509251de0))
+
+
+### Documentation
+
+* update developer links for API keys ([#405](https://github.com/sumup/sumup-go/issues/405)) ([df0ad85](https://github.com/sumup/sumup-go/commit/df0ad85c2cddf0197dbbd42c3397eb5d6bd66756))
+* update guide paths for API keys ([#406](https://github.com/sumup/sumup-go/issues/406)) ([720235b](https://github.com/sumup/sumup-go/commit/720235bf7f77c2f889f8feea218988b7267bceb5))
+
 ## [0.23.0](https://github.com/sumup/sumup-go/compare/v0.22.2...v0.23.0) (2026-12-09)
 
 
