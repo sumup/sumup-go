@@ -66,7 +66,7 @@ func main() {
 
 ## Authentication
 
-The easiest form of authenticating with SumUp APIs is using [API keys](https://developer.sumup.com/docs/online-payments/introduction/authorization/#api-keys). You can create API keys in the [API key section](https://developer.sumup.com/protected/api-keys/) of the developer portal. Store them securely. The SDK by default loads the API key from `SUMUP_API_KEY` environment variable. Alternatively, provide API key on your own:
+The easiest form of authenticating with SumUp APIs is using [API keys](https://developer.sumup.com/developer-resources/authorization/api-keys/). You can create API keys in the [API key section](https://developer.sumup.com/protected/api-keys/) of the developer portal. Store them securely. The SDK by default loads the API key from `SUMUP_API_KEY` environment variable. Alternatively, provide API key on your own:
 
 ```go
 client := sumup.NewClient(client.WithAPIKey("sup_sk_LZFWoLyd..."))
