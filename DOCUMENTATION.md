@@ -959,9 +959,9 @@ type Branding struct {
 ```
 
 <a name="BusinessProfile"></a>
-## type [BusinessProfile](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L212-L249>)
+## type [BusinessProfile](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L213-L250>)
 
-Business information about the merchant. This information will be visible to the merchant's customers.
+A Merchant's \_public\_ profile intended to be used for their customers. The information has no regulatory relevance and is voluntarily provided by Users for their Merchant.
 
 ```go
 type BusinessProfile struct {
@@ -2073,7 +2073,7 @@ type CheckoutsUpdateParams = CheckoutUpdateRequest
 ```
 
 <a name="ClassicMerchantIdentifiers"></a>
-## type [ClassicMerchantIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L252-L257>)
+## type [ClassicMerchantIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L253-L258>)
 
 ClassicMerchantIdentifiers is a schema definition.
 
@@ -2256,7 +2256,7 @@ evt_123 members.updated
 </details>
 
 <a name="Company"></a>
-## type [Company](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L262-L299>)
+## type [Company](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L263-L299>)
 
 Information about the company or business. This is legal information that is used for verification.
 
@@ -2296,7 +2296,6 @@ type Company struct {
     // Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
     TradingAddress *Address `json:"trading_address,omitempty"`
     // HTTP(S) URL of the company's website.
-    // Format: uri
     // Min length: 1
     // Max length: 255
     Website *string `json:"website,omitempty"`
@@ -4511,7 +4510,7 @@ type MembershipsListResponse struct {
 ```
 
 <a name="Merchant"></a>
-## type [Merchant](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L323-L394>)
+## type [Merchant](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L323-L395>)
 
 Merchant is a schema definition. Merchant documentation: https://developer.sumup.com/tools/glossary/merchant
 
@@ -4524,7 +4523,8 @@ type Merchant struct {
     // see `merchant.business_profile.branding`.
     // Format: uri
     Avatar *string `json:"avatar,omitempty"`
-    // Business information about the merchant. This information will be visible to the merchant's customers.
+    // A Merchant's _public_ profile intended to be used for their customers. The information has no regulatory relevance
+    // and is voluntarily provided by Users for their Merchant.
     BusinessProfile *BusinessProfile `json:"business_profile,omitempty"`
     // The business type.
     // * `sole_trader`: The business is run by an self-employed individual.
@@ -4591,7 +4591,7 @@ type Merchant struct {
 ```
 
 <a name="MerchantsAttributes"></a>
-## type [MerchantsAttributes](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L400>)
+## type [MerchantsAttributes](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L401>)
 
 Object metadata of a Company or a Person, readable by all clients. Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged. The public Merchants API doesn't return the \`business\_explanation\` Company attribute.
 
@@ -4600,7 +4600,7 @@ type MerchantsAttributes map[string]any
 ```
 
 <a name="MerchantsClient"></a>
-## type [MerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L521-L523>)
+## type [MerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L522-L524>)
 
 MerchantsClient provides access to the Merchants API.
 
@@ -4613,7 +4613,7 @@ type MerchantsClient struct {
 ```
 
 <a name="NewMerchantsClient"></a>
-### func [NewMerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L525>)
+### func [NewMerchantsClient](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L526>)
 
 ```go
 func NewMerchantsClient(c *client.Client) *MerchantsClient
@@ -4622,7 +4622,7 @@ func NewMerchantsClient(c *client.Client) *MerchantsClient
 
 
 <a name="MerchantsClient.Get"></a>
-### func \(\*MerchantsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L560>)
+### func \(\*MerchantsClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L561>)
 
 ```go
 func (c *MerchantsClient) Get(ctx context.Context, merchantCode string) (*Merchant, error)
@@ -4631,7 +4631,7 @@ func (c *MerchantsClient) Get(ctx context.Context, merchantCode string) (*Mercha
 Returns a Merchant for a valid Merchant code. Merchant documentation: https://developer.sumup.com/tools/models/merchant
 
 <a name="MerchantsClient.GetPerson"></a>
-### func \(\*MerchantsClient\) [GetPerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L589>)
+### func \(\*MerchantsClient\) [GetPerson](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L590>)
 
 ```go
 func (c *MerchantsClient) GetPerson(ctx context.Context, merchantCode string, personID string) (*Person, error)
@@ -4640,7 +4640,7 @@ func (c *MerchantsClient) GetPerson(ctx context.Context, merchantCode string, pe
 Returns a single Person related to a Merchant. Persons documentation: https://developer.sumup.com/tools/models/merchant#persons
 
 <a name="MerchantsClient.ListPersons"></a>
-### func \(\*MerchantsClient\) [ListPersons](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L531>)
+### func \(\*MerchantsClient\) [ListPersons](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L532>)
 
 ```go
 func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) (*ListPersonsResponseBody, error)
@@ -4649,7 +4649,7 @@ func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) 
 Returns the Persons related to a Merchant. Persons documentation: https://developer.sumup.com/tools/models/merchant#persons
 
 <a name="Meta"></a>
-## type [Meta](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L407>)
+## type [Meta](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L408>)
 
 A set of key\-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
 
@@ -4767,7 +4767,7 @@ const (
 ```
 
 <a name="Ownership"></a>
-## type [Ownership](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L410-L417>)
+## type [Ownership](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L411-L418>)
 
 Ownership is a schema definition.
 
@@ -5008,7 +5008,7 @@ type Permissions struct {
 ```
 
 <a name="Person"></a>
-## type [Person](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L420-L489>)
+## type [Person](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L421-L490>)
 
 Person is a schema definition.
 
@@ -5112,7 +5112,7 @@ type PersonalDetails struct {
 ```
 
 <a name="PersonalIdentifier"></a>
-## type [PersonalIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L492-L500>)
+## type [PersonalIdentifier](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L493-L501>)
 
 PersonalIdentifier is a schema definition.
 
@@ -5129,7 +5129,7 @@ type PersonalIdentifier struct {
 ```
 
 <a name="PersonalIdentifiers"></a>
-## type [PersonalIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L505>)
+## type [PersonalIdentifiers](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L506>)
 
 A list of country\-specific personal identifiers.
 
@@ -7527,7 +7527,7 @@ const (
 ```
 
 <a name="Timestamps"></a>
-## type [Timestamps](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L508-L516>)
+## type [Timestamps](<https://github.com/sumup/sumup-go/blob/main/merchants.go#L509-L517>)
 
 Timestamps is a schema definition.
 
@@ -7585,7 +7585,7 @@ TokensClient provides access to the Tokens API.
 
 Merchant tokens let your application accept card\-present payments with SumUp SDKs that support token\-based authentication. Use them when you want users to sign in to your application with your own authentication, then accept payments for a SumUp merchant account.
 
-Create tokens on your backend using one of the \[supported authentication methods\]\(https://developer.sumup.com/api/authentication\). Keep your authentication credentials on your backend. Return only the short\-lived merchant token to your application and pass its \`access\_token\` to the SDK.
+Create tokens on your backend using one of the \[supported authentication methods\]\(https://developer.sumup.com/resources/authorization/\). Keep your authentication credentials on your backend. Return only the short\-lived merchant token to your application and pass its \`access\_token\` to the SDK.
 
 Before returning a token, authenticate the user in your application and check that they can accept payments for the requested merchant account. A merchant token is limited to that account and the requested actions, and does not grant permissions beyond those of the identity that created it.
 
@@ -7615,7 +7615,7 @@ func (c *TokensClient) Create(ctx context.Context, merchantCode string, body Tok
 
 Creates a short\-lived token for the merchant account identified by \`merchant\_code\` and the requested actions.
 
-Call this endpoint from your backend using a \[supported authentication method\]\(https://developer.sumup.com/api/authentication\). You must have access to the merchant account. Before returning the token, check that the user signed in to your application is allowed to accept payments for that account.
+Call this endpoint from your backend using a \[supported authentication method\]\(https://developer.sumup.com/resources/authorization/\). You must have access to the merchant account. Before returning the token, check that the user signed in to your application is allowed to accept payments for that account.
 
 Pass the returned \`access\_token\` to the SDK. The token expires 15 minutes after creation; use \`expires\_in\` for its remaining lifetime. To continue after it expires, create a new token through this endpoint.
 
