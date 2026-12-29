@@ -14,9 +14,10 @@ import (
 )
 
 type eventDefinition struct {
-	Name   string
-	Type   string
-	Object string
+	OperationID string
+	Name        string
+	Type        string
+	Object      string
 }
 
 func (b *Builder) eventDefinitions() ([]eventDefinition, error) {
@@ -49,7 +50,12 @@ func (b *Builder) eventDefinitions() ([]eventDefinition, error) {
 			return nil, fmt.Errorf("webhook %s: cannot resolve object %s", eventType, ref)
 		}
 		names[name] = eventType
-		definitions = append(definitions, eventDefinition{Name: name, Type: eventType, Object: b.schemaTypeName(ref)})
+		definitions = append(definitions, eventDefinition{
+			OperationID: op.OperationId,
+			Name:        name,
+			Type:        eventType,
+			Object:      b.schemaTypeName(ref),
+		})
 	}
 	slices.SortFunc(definitions, func(a, b eventDefinition) int { return strings.Compare(a.Type, b.Type) })
 	return definitions, nil

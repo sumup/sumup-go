@@ -83,6 +83,15 @@ func TestBuilder_Samples(t *testing.T) {
 			t.Fatalf("sample JSON contains internal source field name: %s", encodedSample)
 		}
 	})
+	t.Run("webhook handler", func(t *testing.T) {
+		t.Parallel()
+		paid := sampleByID(t, catalog.Samples, "CheckoutPaidWebhook")
+		if paid.OperationID != paid.ID || paid.EventType != "checkouts.paid" || paid.Path != "" || paid.HTTPMethod != "POST" ||
+			!strings.Contains(paid.Source, "events.OnCheckoutPaid(") {
+			t.Fatalf("unexpected webhook sample: %+v", paid)
+		}
+	})
+
 	t.Run("compiled examples", func(t *testing.T) {
 		t.Parallel()
 		compileSamples(t, repositoryRoot, catalog.Samples)
@@ -196,7 +205,7 @@ func testSampleCatalog(t *testing.T) (string, *SampleCatalog, int) {
 	if err != nil {
 		t.Fatalf("generate samples: %v", err)
 	}
-	expectedSamples := 0
+	expectedSamples := model.Model.Webhooks.Len()
 	for _, pathItem := range model.Model.Paths.PathItems.FromOldest() {
 		for _, operation := range pathItem.GetOperations().FromOldest() {
 			expectedSamples += len(requestExamples(operation))
