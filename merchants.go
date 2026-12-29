@@ -208,7 +208,8 @@ type Branding struct {
 	SecondaryColorFg *string `json:"secondary_color_fg,omitempty"`
 }
 
-// Business information about the merchant. This information will be visible to the merchant's customers.
+// A Merchant's _public_ profile intended to be used for their customers. The information has no regulatory relevance
+// and is voluntarily provided by Users for their Merchant.
 type BusinessProfile struct {
 	// An address somewhere in the world. The address fields used depend on the country conventions. For example, in
 	// Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses
@@ -292,7 +293,6 @@ type Company struct {
 	// Address documentation: https://developer.sumup.com/tools/glossary/merchant#addresses
 	TradingAddress *Address `json:"trading_address,omitempty"`
 	// HTTP(S) URL of the company's website.
-	// Format: uri
 	// Min length: 1
 	// Max length: 255
 	Website *string `json:"website,omitempty"`
@@ -328,7 +328,8 @@ type Merchant struct {
 	// see `merchant.business_profile.branding`.
 	// Format: uri
 	Avatar *string `json:"avatar,omitempty"`
-	// Business information about the merchant. This information will be visible to the merchant's customers.
+	// A Merchant's _public_ profile intended to be used for their customers. The information has no regulatory relevance
+	// and is voluntarily provided by Users for their Merchant.
 	BusinessProfile *BusinessProfile `json:"business_profile,omitempty"`
 	// The business type.
 	// * `sole_trader`: The business is run by an self-employed individual.

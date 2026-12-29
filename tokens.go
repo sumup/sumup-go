@@ -52,7 +52,7 @@ const (
 // Use them when you want users to sign in to your application with your own authentication, then accept payments
 // for a SumUp merchant account.
 //
-// Create tokens on your backend using one of the [supported authentication methods](https://developer.sumup.com/api/authentication). Keep
+// Create tokens on your backend using one of the [supported authentication methods](https://developer.sumup.com/resources/authorization/). Keep
 // your authentication credentials on your backend. Return only the short-lived merchant token to your application and
 // pass its `access_token` to the SDK.
 //
@@ -73,7 +73,7 @@ func NewTokensClient(c *client.Client) *TokensClient {
 
 // Creates a short-lived token for the merchant account identified by `merchant_code` and the requested actions.
 //
-// Call this endpoint from your backend using a [supported authentication method](https://developer.sumup.com/api/authentication). You
+// Call this endpoint from your backend using a [supported authentication method](https://developer.sumup.com/resources/authorization/). You
 // must have access to the merchant account. Before returning the token, check that the user signed in to your
 // application is allowed to accept payments for that account.
 //
