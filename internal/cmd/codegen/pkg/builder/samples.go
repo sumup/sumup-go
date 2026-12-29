@@ -119,7 +119,6 @@ import (
     "github.com/sumup/sumup-go"
 )
 
-// Select %[2]s under Event destinations in the SumUp Dashboard.
 func NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {
     events, err := client.EventsHandler(
         os.Getenv("SUMUP_EVENT_SECRET"),
@@ -137,7 +136,7 @@ func NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {
     }
     return events, nil
 }
-`, event.Name, event.Type)
+`, event.Name)
 		formatted, err := format.Source([]byte(source))
 		if err != nil {
 			return nil, fmt.Errorf("format event sample %s: %w", event.Type, err)

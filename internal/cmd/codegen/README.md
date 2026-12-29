@@ -18,7 +18,7 @@ make generate
 
 The `samples` command generates a deterministic, versioned JSON catalog of Go examples from the same intermediate representation used to generate the SDK. Each request sample contains a complete, formatted Go program. Named OpenAPI request examples produce separate entries.
 
-Each webhook sample uses the POST operation ID as its ID and includes the event name in `eventType` instead of a request `path`. It shows which event to select in the SumUp Dashboard and how to register a callback for it.
+Each webhook sample uses the POST operation ID as its ID and includes the event name in `eventType` instead of a request `path`. It shows how to register a callback for the event.
 
 Generate a catalog from the repository root with:
 
