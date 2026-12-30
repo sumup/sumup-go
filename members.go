@@ -115,6 +115,7 @@ type MembersCreateParams struct {
 	// Min length: 8
 	Password *secret.Secret `json:"password,omitempty"`
 	// List of roles to assign to the new member.
+	// Unique items only
 	// Min items: 1
 	// Max items: 124
 	Roles []string `json:"roles"`
@@ -128,6 +129,7 @@ type MembersUpdateParams struct {
 	// submit whole metadata. Maximum of 64 parameters are allowed in the object.
 	// Max properties: 64
 	Metadata Metadata `json:"metadata,omitempty"`
+	// Unique items only
 	// Min items: 1
 	// Max items: 124
 	Roles []string `json:"roles,omitempty"`
