@@ -72,6 +72,12 @@ The easiest form of authenticating with SumUp APIs is using [API keys](https://d
 client := sumup.NewClient(client.WithAPIKey("sup_sk_LZFWoLyd..."))
 ```
 
+## Logging
+
+SDK logging is off by default. Pass a `*slog.Logger` to the client, for example `sumup.NewClient(client.WithLogger(slog.Default()))`.
+
+When logging is enabled, the SDK logs “SumUp API deprecation notice” at warning level for each response with a valid `Deprecation` or `Sunset` date. The warning includes the dates and any documentation and replacement links provided by the API. Use your logger to filter or limit repeated warnings.
+
 ## Handling errors
 
 Use `errors.As` from the standard `errors` package to read typed Problem details:

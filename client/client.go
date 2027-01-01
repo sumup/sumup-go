@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"maps"
 	"net/http"
 	"net/url"
@@ -55,7 +56,8 @@ type Client struct {
 	// every request.
 	userAgent string
 	// key is the API key or access token used for authorization.
-	key string
+	key    string
+	logger *slog.Logger
 }
 
 // ClientOption is an option for the API client.
@@ -100,6 +102,14 @@ func WithClient(client *http.Client) ClientOption {
 	}
 }
 
+// WithLogger enables SDK logging using logger. Logging is disabled by default.
+func WithLogger(logger *slog.Logger) ClientOption {
+	return func(c *Client) error {
+		c.logger = logger
+		return nil
+	}
+}
+
 // WithBaseURL returns a [ClientOption] that configures the client with a base URL that the
 // individual API call paths will be resolved against.
 func WithBaseURL(base string) ClientOption {
@@ -138,12 +148,7 @@ func (c *Client) Call(
 		}
 	}
 
-	resp, err := r.httpClient.Do(r.req)
-	if err != nil {
-		return nil, err
-	}
-
-	return resp, nil
+	return c.do(r.httpClient, r.req)
 }
 
 // NewRequest returns a new [http.Request] given a method, URL, and
@@ -181,11 +186,16 @@ func (c *Client) NewRequest(
 // policy (such as redirects, cookies, auth) as configured on the
 // HTTP client.
 func (c *Client) Do(req *http.Request) (*http.Response, error) {
-	resp, err := c.client.Do(req)
+	return c.do(c.client, req)
+}
+
+func (c *Client) do(httpClient *http.Client, req *http.Request) (*http.Response, error) {
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
 
+	c.logDeprecation(req.Context(), resp.Header)
 	return resp, nil
 }
 
