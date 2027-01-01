@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"maps"
 	"net/http"
 	"net/url"
@@ -55,8 +56,8 @@ type Client struct {
 	// every request.
 	userAgent string
 	// key is the API key or access token used for authorization.
-	key          string
-	deprecations deprecationWarnings
+	key    string
+	logger *slog.Logger
 }
 
 // ClientOption is an option for the API client.
@@ -68,11 +69,10 @@ type ClientOption func(c *Client) error
 func New(opts ...ClientOption) *Client {
 	baseURL, _ := url.Parse(APIUrl)
 	c := &Client{
-		client:       http.DefaultClient,
-		deprecations: deprecationWarnings{handler: logDeprecation},
-		userAgent:    fmt.Sprintf("sumup-go/%s", internal.Version),
-		base:         baseURL,
-		key:          os.Getenv("SUMUP_API_KEY"),
+		client:    http.DefaultClient,
+		userAgent: fmt.Sprintf("sumup-go/%s", internal.Version),
+		base:      baseURL,
+		key:       os.Getenv("SUMUP_API_KEY"),
 	}
 
 	for _, o := range opts {
@@ -98,6 +98,14 @@ func WithAPIKey(key string) ClientOption {
 func WithClient(client *http.Client) ClientOption {
 	return func(c *Client) error {
 		c.client = client
+		return nil
+	}
+}
+
+// WithLogger enables SDK logging using logger. Logging is disabled by default.
+func WithLogger(logger *slog.Logger) ClientOption {
+	return func(c *Client) error {
+		c.logger = logger
 		return nil
 	}
 }
@@ -146,7 +154,7 @@ func (c *Client) Call(
 		return nil, err
 	}
 
-	c.deprecations.report(ctx, r.operationID, resp.Header)
+	c.logDeprecation(ctx, r.operationID, resp.Header)
 	return resp, nil
 }
 
