@@ -9,6 +9,7 @@ import (
 	"github.com/pb33f/go-yaml"
 	"github.com/pb33f/libopenapi/datamodel/high/base"
 	v3 "github.com/pb33f/libopenapi/datamodel/high/v3"
+	"github.com/pb33f/libopenapi/orderedmap"
 
 	"github.com/sumup/sumup-go/internal/cmd/codegen/pkg/extension"
 )
@@ -40,12 +41,17 @@ func operationGodoc(name string, operation *v3.Operation) string {
 	return formatGodoc(out.String())
 }
 
-func deprecationNotice(op *v3.Operation) string {
-	details, _ := extension.Get[map[string]string](op.Extensions, "x-deprecation")
+func deprecationDetails(extensions *orderedmap.Map[string, *yaml.Node]) (string, map[string]string) {
+	details, _ := extension.Get[map[string]string](extensions, "x-deprecation")
 	description := strings.TrimSpace(details["description"])
 	if description == "" {
-		description, _ = extension.Get[string](op.Extensions, "x-deprecation-notice")
+		description, _ = extension.Get[string](extensions, "x-deprecation-notice")
 	}
+	return description, details
+}
+
+func deprecationNotice(op *v3.Operation) string {
+	description, details := deprecationDetails(op.Extensions)
 	var parts []string
 	if description = strings.Join(strings.Fields(description), " "); description != "" {
 		parts = append(parts, description)
@@ -197,11 +203,11 @@ func writeSchemaMetainfo(out *strings.Builder, schema *base.Schema) {
 	}
 
 	if schema.Deprecated != nil && *schema.Deprecated {
-		if notice, ok := extension.Get[string](schema.Extensions, "x-deprecation-notice"); ok {
-			fmt.Fprintf(out, "\nDeprecated: %s", notice)
-		} else {
-			fmt.Fprint(out, "\nDeprecated: this operation is deprecated")
+		notice, _ := deprecationDetails(schema.Extensions)
+		if notice == "" {
+			notice = "this operation is deprecated"
 		}
+		fmt.Fprintf(out, "\nDeprecated: %s", notice)
 	}
 }
 
