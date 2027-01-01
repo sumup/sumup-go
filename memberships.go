@@ -30,8 +30,7 @@ type Membership struct {
 	// Max properties: 64
 	Metadata Metadata `json:"metadata,omitempty"`
 	// User's permissions.
-	// Deprecated: Permissions include only legacy permissions, please use roles instead. Member access is based on
-	// their roles within a given resource and the permissions these roles grant.
+	// Deprecated: this operation is deprecated
 	Permissions []string `json:"permissions"`
 	// Information about the resource the membership is in.
 	Resource MembershipResource `json:"resource"`
