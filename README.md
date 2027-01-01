@@ -72,6 +72,12 @@ The easiest form of authenticating with SumUp APIs is using [API keys](https://d
 client := sumup.NewClient(client.WithAPIKey("sup_sk_LZFWoLyd..."))
 ```
 
+## API deprecation warnings
+
+When a response includes a valid `Deprecation` or `Sunset` date, the client warns through `log/slog` once per operation. It warns again if the dates or links change. The notice includes the OpenAPI operation ID, available dates, and any replacement and documentation links.
+
+Pass `client.WithDeprecationHandler(nil)` to `sumup.NewClient` to disable warnings, or pass `client.WithDeprecationHandler(func(ctx context.Context, d client.Deprecation) { ... })` to handle them yourself.
+
 ## Handling errors
 
 Use `errors.As` from the standard `errors` package to read typed Problem details:

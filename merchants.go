@@ -532,7 +532,7 @@ func NewMerchantsClient(c *client.Client) *MerchantsClient {
 func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) (*ListPersonsResponseBody, error) {
 	path := fmt.Sprintf("/v1/merchants/%v/persons", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path)
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListPersons"))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -561,7 +561,7 @@ func (c *MerchantsClient) ListPersons(ctx context.Context, merchantCode string) 
 func (c *MerchantsClient) Get(ctx context.Context, merchantCode string) (*Merchant, error) {
 	path := fmt.Sprintf("/v1/merchants/%v", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path)
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetMerchant"))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -590,7 +590,7 @@ func (c *MerchantsClient) Get(ctx context.Context, merchantCode string) (*Mercha
 func (c *MerchantsClient) GetPerson(ctx context.Context, merchantCode string, personID string) (*Person, error) {
 	path := fmt.Sprintf("/v1/merchants/%v/persons/%v", merchantCode, personID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path)
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetPerson"))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}

@@ -85,7 +85,7 @@ func NewRolesClient(c *client.Client) *RolesClient {
 func (c *RolesClient) List(ctx context.Context, merchantCode string) (*RolesListResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/roles", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path)
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListMerchantRoles"))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -114,7 +114,7 @@ func (c *RolesClient) List(ctx context.Context, merchantCode string) (*RolesList
 func (c *RolesClient) Create(ctx context.Context, merchantCode string, body RolesCreateParams) (*Role, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/roles", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateMerchantRole"), client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -145,7 +145,7 @@ func (c *RolesClient) Create(ctx context.Context, merchantCode string, body Role
 func (c *RolesClient) Delete(ctx context.Context, merchantCode string, roleID string) error {
 	path := fmt.Sprintf("/v0.1/merchants/%v/roles/%v", merchantCode, roleID)
 
-	resp, err := c.c.Call(ctx, http.MethodDelete, path)
+	resp, err := c.c.Call(ctx, http.MethodDelete, path, client.WithOperationID("DeleteMerchantRole"))
 	if err != nil {
 		return fmt.Errorf("call %s %s: %w", http.MethodDelete, path, err)
 	}
@@ -171,7 +171,7 @@ func (c *RolesClient) Delete(ctx context.Context, merchantCode string, roleID st
 func (c *RolesClient) Get(ctx context.Context, merchantCode string, roleID string) (*Role, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/roles/%v", merchantCode, roleID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path)
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetMerchantRole"))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -202,7 +202,7 @@ func (c *RolesClient) Get(ctx context.Context, merchantCode string, roleID strin
 func (c *RolesClient) Update(ctx context.Context, merchantCode string, roleID string, body RolesUpdateParams) (*Role, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/roles/%v", merchantCode, roleID)
 
-	resp, err := c.c.Call(ctx, http.MethodPatch, path, client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPatch, path, client.WithOperationID("UpdateMerchantRole"), client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPatch, path, err)
 	}

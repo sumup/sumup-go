@@ -832,7 +832,7 @@ func NewTransactionsClient(c *client.Client) *TransactionsClient {
 func (c *TransactionsClient) List(ctx context.Context, merchantCode string, params TransactionsListParams) (*TransactionsListResponse, error) {
 	path := fmt.Sprintf("/v2.1/merchants/%v/transactions/history", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListTransactionsV2.1"), client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -868,7 +868,7 @@ func (c *TransactionsClient) List(ctx context.Context, merchantCode string, para
 func (c *TransactionsClient) Get(ctx context.Context, merchantCode string, params TransactionsGetParams) (*TransactionFull, error) {
 	path := fmt.Sprintf("/v2.1/merchants/%v/transactions", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetTransactionV2.1"), client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -903,7 +903,7 @@ func (c *TransactionsClient) Get(ctx context.Context, merchantCode string, param
 func (c *TransactionsClient) Refund(ctx context.Context, merchantCode string, transactionID string, body TransactionsRefundParams) (*TransactionsRefundResponse, error) {
 	path := fmt.Sprintf("/v1.0/merchants/%v/payments/%v/refunds", merchantCode, transactionID)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("RefundTransaction"), client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}

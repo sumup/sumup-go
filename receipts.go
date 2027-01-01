@@ -284,7 +284,7 @@ func NewReceiptsClient(c *client.Client) *ReceiptsClient {
 func (c *ReceiptsClient) Get(ctx context.Context, transactionID string, params ReceiptsGetParams) (*Receipt, error) {
 	path := fmt.Sprintf("/v1.1/receipts/%v", transactionID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetReceipt"), client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}

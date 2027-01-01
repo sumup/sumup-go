@@ -8946,11 +8946,14 @@ import "github.com/sumup/sumup-go/client"
   - [func WithAPIKey\(key string\) ClientOption](<#WithAPIKey>)
   - [func WithBaseURL\(base string\) ClientOption](<#WithBaseURL>)
   - [func WithClient\(client \*http.Client\) ClientOption](<#WithClient>)
+  - [func WithDeprecationHandler\(handler func\(context.Context, Deprecation\)\) ClientOption](<#WithDeprecationHandler>)
+- [type Deprecation](<#Deprecation>)
 - [type RequestOption](<#RequestOption>)
   - [func WithHTTPClient\(client \*http.Client\) RequestOption](<#WithHTTPClient>)
   - [func WithHeader\(key, value string\) RequestOption](<#WithHeader>)
   - [func WithHeaderValues\(headers http.Header\) RequestOption](<#WithHeaderValues>)
   - [func WithJSONBody\(v any\) RequestOption](<#WithJSONBody>)
+  - [func WithOperationID\(id string\) RequestOption](<#WithOperationID>)
   - [func WithQueryValues\(q url.Values\) RequestOption](<#WithQueryValues>)
   - [func WithoutRedirects\(\) RequestOption](<#WithoutRedirects>)
 
@@ -8967,7 +8970,7 @@ const (
 ```
 
 <a name="Client"></a>
-## type [Client](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L49-L59>)
+## type [Client](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L49-L60>)
 
 
 
@@ -8978,7 +8981,7 @@ type Client struct {
 ```
 
 <a name="New"></a>
-### func [New](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L67>)
+### func [New](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L68>)
 
 ```go
 func New(opts ...ClientOption) *Client
@@ -8987,7 +8990,7 @@ func New(opts ...ClientOption) *Client
 New creates new HTTP API client. The client is by default configured with environment variables \(e.g. \`SUMUP\_API\_KEY\`\). To override the default configuration use \[ClientOption\]s.
 
 <a name="Client.Call"></a>
-### func \(\*Client\) [Call](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L122-L124>)
+### func \(\*Client\) [Call](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L125-L127>)
 
 ```go
 func (c *Client) Call(ctx context.Context, method, path string, opts ...RequestOption) (*http.Response, error)
@@ -8996,7 +8999,7 @@ func (c *Client) Call(ctx context.Context, method, path string, opts ...RequestO
 Call executes an API call. Use \[RequestOption\]s to configure the request.
 
 <a name="Client.Do"></a>
-### func \(\*Client\) [Do](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L183>)
+### func \(\*Client\) [Do](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L195>)
 
 ```go
 func (c *Client) Do(req *http.Request) (*http.Response, error)
@@ -9005,7 +9008,7 @@ func (c *Client) Do(req *http.Request) (*http.Response, error)
 Do sends an HTTP request and returns an HTTP response, following policy \(such as redirects, cookies, auth\) as configured on the HTTP client.
 
 <a name="Client.NewRequest"></a>
-### func \(\*Client\) [NewRequest](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L154-L156>)
+### func \(\*Client\) [NewRequest](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L166-L168>)
 
 ```go
 func (c *Client) NewRequest(ctx context.Context, method, path string, body io.Reader) (*http.Request, error)
@@ -9016,7 +9019,7 @@ NewRequest returns a new \[http.Request\] given a method, URL, and optional body
 NewRequest returns a Request suitable for use with [Client.Do](<#Client.Do>).
 
 <a name="ClientOption"></a>
-## type [ClientOption](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L62>)
+## type [ClientOption](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L63>)
 
 ClientOption is an option for the API client.
 
@@ -9025,7 +9028,7 @@ type ClientOption func(c *Client) error
 ```
 
 <a name="WithAPIKey"></a>
-### func [WithAPIKey](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L87>)
+### func [WithAPIKey](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L89>)
 
 ```go
 func WithAPIKey(key string) ClientOption
@@ -9034,7 +9037,7 @@ func WithAPIKey(key string) ClientOption
 WithAPIKey returns a [ClientOption](<#ClientOption>) that configures the client with an API key for authorization.
 
 <a name="WithBaseURL"></a>
-### func [WithBaseURL](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L105>)
+### func [WithBaseURL](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L107>)
 
 ```go
 func WithBaseURL(base string) ClientOption
@@ -9043,7 +9046,7 @@ func WithBaseURL(base string) ClientOption
 WithBaseURL returns a [ClientOption](<#ClientOption>) that configures the client with a base URL that the individual API call paths will be resolved against.
 
 <a name="WithClient"></a>
-### func [WithClient](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L96>)
+### func [WithClient](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L98>)
 
 ```go
 func WithClient(client *http.Client) ClientOption
@@ -9051,8 +9054,32 @@ func WithClient(client *http.Client) ClientOption
 
 WithClient returns a [ClientOption](<#ClientOption>) that configures the client to use a specific http client for underlying requests.
 
+<a name="WithDeprecationHandler"></a>
+### func [WithDeprecationHandler](<https://github.com/sumup/sumup-go/blob/main/client/deprecation.go#L26>)
+
+```go
+func WithDeprecationHandler(handler func(context.Context, Deprecation)) ClientOption
+```
+
+WithDeprecationHandler replaces the default slog warning. Pass nil to disable warnings. The handler may run concurrently for different operations.
+
+<a name="Deprecation"></a>
+## type [Deprecation](<https://github.com/sumup/sumup-go/blob/main/client/deprecation.go#L16-L22>)
+
+Deprecation describes the dates and links advertised by an API operation. Missing dates are zero. Missing links are empty strings.
+
+```go
+type Deprecation struct {
+    OperationID      string
+    DeprecatedAt     time.Time
+    SunsetAt         time.Time
+    SuccessorVersion string
+    Documentation    string
+}
+```
+
 <a name="RequestOption"></a>
-## type [RequestOption](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L193>)
+## type [RequestOption](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L205>)
 
 RequestOption is an option for the request made by the [Client](<#Client>).
 
@@ -9061,7 +9088,7 @@ type RequestOption func(req *request) error
 ```
 
 <a name="WithHTTPClient"></a>
-### func [WithHTTPClient](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L197>)
+### func [WithHTTPClient](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L209>)
 
 ```go
 func WithHTTPClient(client *http.Client) RequestOption
@@ -9070,7 +9097,7 @@ func WithHTTPClient(client *http.Client) RequestOption
 WithHTTPClient returns a [RequestOption](<#RequestOption>) that overrides the underlying \[http.Client\] of the service used to make the request.
 
 <a name="WithHeader"></a>
-### func [WithHeader](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L220>)
+### func [WithHeader](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L232>)
 
 ```go
 func WithHeader(key, value string) RequestOption
@@ -9079,7 +9106,7 @@ func WithHeader(key, value string) RequestOption
 WithHeader returns a [RequestOption](<#RequestOption>) that sets a header key\-value pair. Any previously set value will be overwritten.
 
 <a name="WithHeaderValues"></a>
-### func [WithHeaderValues](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L228>)
+### func [WithHeaderValues](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L240>)
 
 ```go
 func WithHeaderValues(headers http.Header) RequestOption
@@ -9088,7 +9115,7 @@ func WithHeaderValues(headers http.Header) RequestOption
 WithHeaderValues returns a [RequestOption](<#RequestOption>) that sets request headers.
 
 <a name="WithJSONBody"></a>
-### func [WithJSONBody](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L236>)
+### func [WithJSONBody](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L248>)
 
 ```go
 func WithJSONBody(v any) RequestOption
@@ -9096,8 +9123,17 @@ func WithJSONBody(v any) RequestOption
 
 WithBody returns a [RequestOption](<#RequestOption>) that sets the request body as a JSON of the value v.
 
+<a name="WithOperationID"></a>
+### func [WithOperationID](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L154>)
+
+```go
+func WithOperationID(id string) RequestOption
+```
+
+WithOperationID identifies a generated operation without including request parameters.
+
 <a name="WithQueryValues"></a>
-### func [WithQueryValues](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L250>)
+### func [WithQueryValues](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L262>)
 
 ```go
 func WithQueryValues(q url.Values) RequestOption
@@ -9106,7 +9142,7 @@ func WithQueryValues(q url.Values) RequestOption
 WithQueryValues returns a [RequestOption](<#RequestOption>) that sets the request query params.
 
 <a name="WithoutRedirects"></a>
-### func [WithoutRedirects](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L207>)
+### func [WithoutRedirects](<https://github.com/sumup/sumup-go/blob/main/client/client.go#L219>)
 
 ```go
 func WithoutRedirects() RequestOption

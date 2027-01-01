@@ -286,7 +286,7 @@ func NewReadersClient(c *client.Client) *ReadersClient {
 func (c *ReadersClient) List(ctx context.Context, merchantCode string) (*ReadersListResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path)
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListReaders"))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -314,7 +314,7 @@ func (c *ReadersClient) List(ctx context.Context, merchantCode string) (*Readers
 func (c *ReadersClient) Create(ctx context.Context, merchantCode string, body ReadersCreateParams) (*Reader, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateReader"), client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -367,7 +367,7 @@ func (c *ReadersClient) Create(ctx context.Context, merchantCode string, body Re
 func (c *ReadersClient) GetStatus(ctx context.Context, merchantCode string, readerID string) (*StatusResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v/status", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path)
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetReaderStatus"))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -401,7 +401,7 @@ func (c *ReadersClient) GetStatus(ctx context.Context, merchantCode string, read
 func (c *ReadersClient) Delete(ctx context.Context, merchantCode string, readerID string) error {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodDelete, path)
+	resp, err := c.c.Call(ctx, http.MethodDelete, path, client.WithOperationID("DeleteReader"))
 	if err != nil {
 		return fmt.Errorf("call %s %s: %w", http.MethodDelete, path, err)
 	}
@@ -424,7 +424,7 @@ func (c *ReadersClient) Delete(ctx context.Context, merchantCode string, readerI
 func (c *ReadersClient) Get(ctx context.Context, merchantCode string, readerID string, params ReadersGetParams) (*Reader, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithHeaderValues(params.HeaderValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetReader"), client.WithHeaderValues(params.HeaderValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -455,7 +455,7 @@ func (c *ReadersClient) Get(ctx context.Context, merchantCode string, readerID s
 func (c *ReadersClient) Update(ctx context.Context, merchantCode string, readerID string, body ReadersUpdateParams) (*Reader, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodPatch, path, client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPatch, path, client.WithOperationID("UpdateReader"), client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPatch, path, err)
 	}

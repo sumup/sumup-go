@@ -55,7 +55,8 @@ type Client struct {
 	// every request.
 	userAgent string
 	// key is the API key or access token used for authorization.
-	key string
+	key          string
+	deprecations deprecationWarnings
 }
 
 // ClientOption is an option for the API client.
@@ -67,10 +68,11 @@ type ClientOption func(c *Client) error
 func New(opts ...ClientOption) *Client {
 	baseURL, _ := url.Parse(APIUrl)
 	c := &Client{
-		client:    http.DefaultClient,
-		userAgent: fmt.Sprintf("sumup-go/%s", internal.Version),
-		base:      baseURL,
-		key:       os.Getenv("SUMUP_API_KEY"),
+		client:       http.DefaultClient,
+		deprecations: deprecationWarnings{handler: logDeprecation},
+		userAgent:    fmt.Sprintf("sumup-go/%s", internal.Version),
+		base:         baseURL,
+		key:          os.Getenv("SUMUP_API_KEY"),
 	}
 
 	for _, o := range opts {
@@ -114,8 +116,9 @@ func WithBaseURL(base string) ClientOption {
 }
 
 type request struct {
-	httpClient *http.Client
-	req        *http.Request
+	httpClient  *http.Client
+	req         *http.Request
+	operationID string
 }
 
 // Call executes an API call. Use [RequestOption]s to configure the request.
@@ -143,7 +146,16 @@ func (c *Client) Call(
 		return nil, err
 	}
 
+	c.deprecations.report(ctx, r.operationID, resp.Header)
 	return resp, nil
+}
+
+// WithOperationID identifies a generated operation without including request parameters.
+func WithOperationID(id string) RequestOption {
+	return func(r *request) error {
+		r.operationID = id
+		return nil
+	}
 }
 
 // NewRequest returns a new [http.Request] given a method, URL, and

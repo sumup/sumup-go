@@ -64,6 +64,7 @@ func (c *{{$.Service}}Client) {{.FunctionName}}({{.ParamsString}}) {{with .Respo
 	path := {{.Path}}
 {{ if .OptionalParams }}
 	options := []client.RequestOption{
+		client.WithOperationID({{printf "%q" .OperationID}}),
 	{{- if .HasBody }}client.WithJSONBody(body),{{ end }}
 	}
 	for _, param := range params {
@@ -72,7 +73,7 @@ func (c *{{$.Service}}Client) {{.FunctionName}}({{.ParamsString}}) {{with .Respo
 	resp, err := c.c.Call(ctx, {{.HTTPMethod}}, path, options...)
 {{- else }}
 
-	resp, err := c.c.Call(ctx, {{.HTTPMethod}}, path
+	resp, err := c.c.Call(ctx, {{.HTTPMethod}}, path, client.WithOperationID({{printf "%q" .OperationID}})
 	{{- if .HasBody }}, client.WithJSONBody(body){{ end -}}
 	{{- if .HasQueries }}, client.WithQueryValues(params.QueryValues()){{ end -}}
 	{{- if .HasHeaders }}, client.WithHeaderValues(params.HeaderValues()){{ end -}}
