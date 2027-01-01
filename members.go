@@ -30,8 +30,7 @@ type Member struct {
 	// Max properties: 64
 	Metadata Metadata `json:"metadata,omitempty"`
 	// User's permissions.
-	// Deprecated: Permissions include only legacy permissions, please use roles instead. Member access is based on
-	// roles within a given resource and the permissions these roles grant.
+	// Deprecated: this operation is deprecated
 	Permissions []string `json:"permissions"`
 	// User's roles.
 	Roles []string `json:"roles"`
@@ -64,12 +63,12 @@ type MembershipUser struct {
 	// Format: uri
 	Picture *string `json:"picture,omitempty"`
 	// True if the user is a service account.
-	// Deprecated: Rely on `type` instead.
+	// Deprecated: this operation is deprecated
 	ServiceAccountUser bool `json:"service_account_user"`
 	// Type of the user account.
 	Type UserType `json:"type"`
 	// True if the user is a virtual user (operator).
-	// Deprecated: Rely on `type` instead.
+	// Deprecated: this operation is deprecated
 	VirtualUser bool `json:"virtual_user"`
 }
 

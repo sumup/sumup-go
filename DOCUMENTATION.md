@@ -4024,7 +4024,7 @@ const (
 ```
 
 <a name="Member"></a>
-## type [Member](<https://github.com/sumup/sumup-go/blob/main/members.go#L19-L44>)
+## type [Member](<https://github.com/sumup/sumup-go/blob/main/members.go#L19-L43>)
 
 A member is user within specific resource identified by resource id, resource type, and associated roles.
 
@@ -4043,8 +4043,7 @@ type Member struct {
     // Max properties: 64
     Metadata Metadata `json:"metadata,omitempty"`
     // User's permissions.
-    // Deprecated: Permissions include only legacy permissions, please use roles instead. Member access is based on
-    // roles within a given resource and the permissions these roles grant.
+    // Deprecated: this operation is deprecated
     Permissions []string `json:"permissions"`
     // User's roles.
     Roles []string `json:"roles"`
@@ -4091,7 +4090,7 @@ type MemberUpdatedEvent struct {
 ```
 
 <a name="MembersClient"></a>
-## type [MembersClient](<https://github.com/sumup/sumup-go/blob/main/members.go#L213-L215>)
+## type [MembersClient](<https://github.com/sumup/sumup-go/blob/main/members.go#L212-L214>)
 
 MembersClient provides access to the Members API.
 
@@ -4104,7 +4103,7 @@ type MembersClient struct {
 ```
 
 <a name="NewMembersClient"></a>
-### func [NewMembersClient](<https://github.com/sumup/sumup-go/blob/main/members.go#L217>)
+### func [NewMembersClient](<https://github.com/sumup/sumup-go/blob/main/members.go#L216>)
 
 ```go
 func NewMembersClient(c *client.Client) *MembersClient
@@ -4113,7 +4112,7 @@ func NewMembersClient(c *client.Client) *MembersClient
 
 
 <a name="MembersClient.Create"></a>
-### func \(\*MembersClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/members.go#L255>)
+### func \(\*MembersClient\) [Create](<https://github.com/sumup/sumup-go/blob/main/members.go#L254>)
 
 ```go
 func (c *MembersClient) Create(ctx context.Context, merchantCode string, body MembersCreateParams) (*Member, error)
@@ -4124,7 +4123,7 @@ Adds a member to the merchant account with the specified roles.
 By default, sends an invitation email to the provided address. The recipient must accept the invitation to join the account. When \`is\_managed\_user\` is \`true\`, creates a managed user with the provided password and optional nickname and assigns the roles directly, without sending an invitation.
 
 <a name="MembersClient.Delete"></a>
-### func \(\*MembersClient\) [Delete](<https://github.com/sumup/sumup-go/blob/main/members.go#L289>)
+### func \(\*MembersClient\) [Delete](<https://github.com/sumup/sumup-go/blob/main/members.go#L288>)
 
 ```go
 func (c *MembersClient) Delete(ctx context.Context, merchantCode string, memberID string) error
@@ -4133,7 +4132,7 @@ func (c *MembersClient) Delete(ctx context.Context, merchantCode string, memberI
 Deletes a merchant member.
 
 <a name="MembersClient.Get"></a>
-### func \(\*MembersClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/members.go#L315>)
+### func \(\*MembersClient\) [Get](<https://github.com/sumup/sumup-go/blob/main/members.go#L314>)
 
 ```go
 func (c *MembersClient) Get(ctx context.Context, merchantCode string, memberID string) (*Member, error)
@@ -4142,7 +4141,7 @@ func (c *MembersClient) Get(ctx context.Context, merchantCode string, memberID s
 Retrieve a merchant member.
 
 <a name="MembersClient.List"></a>
-### func \(\*MembersClient\) [List](<https://github.com/sumup/sumup-go/blob/main/members.go#L222>)
+### func \(\*MembersClient\) [List](<https://github.com/sumup/sumup-go/blob/main/members.go#L221>)
 
 ```go
 func (c *MembersClient) List(ctx context.Context, merchantCode string, params MembersListParams) (*MembersListResponse, error)
@@ -4151,7 +4150,7 @@ func (c *MembersClient) List(ctx context.Context, merchantCode string, params Me
 Lists merchant members.
 
 <a name="MembersClient.Update"></a>
-### func \(\*MembersClient\) [Update](<https://github.com/sumup/sumup-go/blob/main/members.go#L348>)
+### func \(\*MembersClient\) [Update](<https://github.com/sumup/sumup-go/blob/main/members.go#L347>)
 
 ```go
 func (c *MembersClient) Update(ctx context.Context, merchantCode string, memberID string, body MembersUpdateParams) (*Member, error)
@@ -4162,7 +4161,7 @@ Updates a merchant member and returns the updated member.
 Providing \`roles\` replaces the member's assigned roles and can grant or revoke access. Providing \`metadata\` replaces the entire metadata object. For managed users, \`user.nickname\` changes the display name and \`user.password\` replaces the password. Updating the password also enables the managed user account.
 
 <a name="MembersCreateParams"></a>
-## type [MembersCreateParams](<https://github.com/sumup/sumup-go/blob/main/members.go#L95-L122>)
+## type [MembersCreateParams](<https://github.com/sumup/sumup-go/blob/main/members.go#L94-L121>)
 
 MembersCreateParams is a schema definition.
 
@@ -4198,7 +4197,7 @@ type MembersCreateParams struct {
 ```
 
 <a name="MembersListParams"></a>
-## type [MembersListParams](<https://github.com/sumup/sumup-go/blob/main/members.go#L152-L167>)
+## type [MembersListParams](<https://github.com/sumup/sumup-go/blob/main/members.go#L151-L166>)
 
 MembersListParams are query parameters for ListMerchantMembers.
 
@@ -4222,7 +4221,7 @@ type MembersListParams struct {
 ```
 
 <a name="MembersListParams.QueryValues"></a>
-### func \(\*MembersListParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/members.go#L170>)
+### func \(\*MembersListParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/members.go#L169>)
 
 ```go
 func (p *MembersListParams) QueryValues() url.Values
@@ -4231,7 +4230,7 @@ func (p *MembersListParams) QueryValues() url.Values
 QueryValues converts [MembersListParams](<#MembersListParams>) into \[url.Values\].
 
 <a name="MembersListResponse"></a>
-## type [MembersListResponse](<https://github.com/sumup/sumup-go/blob/main/members.go#L205-L208>)
+## type [MembersListResponse](<https://github.com/sumup/sumup-go/blob/main/members.go#L204-L207>)
 
 MembersListResponse is a schema definition.
 
@@ -4243,7 +4242,7 @@ type MembersListResponse struct {
 ```
 
 <a name="MembersUpdateParams"></a>
-## type [MembersUpdateParams](<https://github.com/sumup/sumup-go/blob/main/members.go#L125-L138>)
+## type [MembersUpdateParams](<https://github.com/sumup/sumup-go/blob/main/members.go#L124-L137>)
 
 MembersUpdateParams is a schema definition.
 
@@ -4265,7 +4264,7 @@ type MembersUpdateParams struct {
 ```
 
 <a name="MembersUpdateParamsUser"></a>
-## type [MembersUpdateParamsUser](<https://github.com/sumup/sumup-go/blob/main/members.go#L141-L149>)
+## type [MembersUpdateParamsUser](<https://github.com/sumup/sumup-go/blob/main/members.go#L140-L148>)
 
 Allows you to update user data of managed users.
 
@@ -4282,7 +4281,7 @@ type MembersUpdateParamsUser struct {
 ```
 
 <a name="Membership"></a>
-## type [Membership](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L19-L51>)
+## type [Membership](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L19-L50>)
 
 A membership associates a user with a resource, memberships is defined by user, resource, resource type, and associated roles.
 
@@ -4301,8 +4300,7 @@ type Membership struct {
     // Max properties: 64
     Metadata Metadata `json:"metadata,omitempty"`
     // User's permissions.
-    // Deprecated: Permissions include only legacy permissions, please use roles instead. Member access is based on
-    // their roles within a given resource and the permissions these roles grant.
+    // Deprecated: this operation is deprecated
     Permissions []string `json:"permissions"`
     // Information about the resource the membership is in.
     Resource MembershipResource `json:"resource"`
@@ -4323,7 +4321,7 @@ type Membership struct {
 ```
 
 <a name="MembershipResource"></a>
-## type [MembershipResource](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L54-L74>)
+## type [MembershipResource](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L53-L73>)
 
 Information about the resource the membership is in.
 
@@ -4373,7 +4371,7 @@ const (
 ```
 
 <a name="MembershipUser"></a>
-## type [MembershipUser](<https://github.com/sumup/sumup-go/blob/main/members.go#L47-L74>)
+## type [MembershipUser](<https://github.com/sumup/sumup-go/blob/main/members.go#L46-L73>)
 
 Information about the user associated with the membership.
 
@@ -4398,18 +4396,18 @@ type MembershipUser struct {
     // Format: uri
     Picture *string `json:"picture,omitempty"`
     // True if the user is a service account.
-    // Deprecated: Rely on `type` instead.
+    // Deprecated: this operation is deprecated
     ServiceAccountUser bool `json:"service_account_user"`
     // Type of the user account.
     Type UserType `json:"type"`
     // True if the user is a virtual user (operator).
-    // Deprecated: Rely on `type` instead.
+    // Deprecated: this operation is deprecated
     VirtualUser bool `json:"virtual_user"`
 }
 ```
 
 <a name="MembershipUserClassic"></a>
-## type [MembershipUserClassic](<https://github.com/sumup/sumup-go/blob/main/members.go#L78-L82>)
+## type [MembershipUserClassic](<https://github.com/sumup/sumup-go/blob/main/members.go#L77-L81>)
 
 Classic identifiers of the user. Deprecated: this operation is deprecated
 
@@ -4422,7 +4420,7 @@ type MembershipUserClassic struct {
 ```
 
 <a name="MembershipsClient"></a>
-## type [MembershipsClient](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L169-L171>)
+## type [MembershipsClient](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L168-L170>)
 
 MembershipsClient provides access to the Memberships API.
 
@@ -4435,7 +4433,7 @@ type MembershipsClient struct {
 ```
 
 <a name="NewMembershipsClient"></a>
-### func [NewMembershipsClient](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L173>)
+### func [NewMembershipsClient](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L172>)
 
 ```go
 func NewMembershipsClient(c *client.Client) *MembershipsClient
@@ -4444,7 +4442,7 @@ func NewMembershipsClient(c *client.Client) *MembershipsClient
 
 
 <a name="MembershipsClient.List"></a>
-### func \(\*MembershipsClient\) [List](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L178>)
+### func \(\*MembershipsClient\) [List](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L177>)
 
 ```go
 func (c *MembershipsClient) List(ctx context.Context, params MembershipsListParams) (*MembershipsListResponse, error)
@@ -4453,7 +4451,7 @@ func (c *MembershipsClient) List(ctx context.Context, params MembershipsListPara
 List memberships of the current user.
 
 <a name="MembershipsListParams"></a>
-## type [MembershipsListParams](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L77-L106>)
+## type [MembershipsListParams](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L76-L105>)
 
 MembershipsListParams are query parameters for ListMemberships.
 
@@ -4491,7 +4489,7 @@ type MembershipsListParams struct {
 ```
 
 <a name="MembershipsListParams.QueryValues"></a>
-### func \(\*MembershipsListParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L109>)
+### func \(\*MembershipsListParams\) [QueryValues](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L108>)
 
 ```go
 func (p *MembershipsListParams) QueryValues() url.Values
@@ -4500,7 +4498,7 @@ func (p *MembershipsListParams) QueryValues() url.Values
 QueryValues converts [MembershipsListParams](<#MembershipsListParams>) into \[url.Values\].
 
 <a name="MembershipsListResponse"></a>
-## type [MembershipsListResponse](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L160-L163>)
+## type [MembershipsListResponse](<https://github.com/sumup/sumup-go/blob/main/memberships.go#L159-L162>)
 
 MembershipsListResponse is a schema definition.
 
@@ -8909,7 +8907,7 @@ type UpdateReaderSettingsUnprocessableEntityErrors map[string]any
 ```
 
 <a name="UserType"></a>
-## type [UserType](<https://github.com/sumup/sumup-go/blob/main/members.go#L85>)
+## type [UserType](<https://github.com/sumup/sumup-go/blob/main/members.go#L84>)
 
 Type of the user account.
 
