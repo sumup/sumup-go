@@ -349,7 +349,7 @@ func NewReaderCheckoutsClient(c *client.Client) *ReaderCheckoutsClient {
 func (c *ReaderCheckoutsClient) CreateOnGo(ctx context.Context, merchantCode string, readerID string, body ReaderCheckoutsCreateOnGoParams) (*ReaderPaymentResponse, error) {
 	path := fmt.Sprintf("/v0/merchants/%v/readers/%v/go-checkout", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateGoReaderCheckout"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -399,7 +399,7 @@ func (c *ReaderCheckoutsClient) CreateOnGo(ctx context.Context, merchantCode str
 func (c *ReaderCheckoutsClient) Terminate(ctx context.Context, merchantCode string, readerID string) error {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v/terminate", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateReaderTerminate"))
+	resp, err := c.c.Call(ctx, http.MethodPost, path)
 	if err != nil {
 		return fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -443,7 +443,7 @@ func (c *ReaderCheckoutsClient) Terminate(ctx context.Context, merchantCode stri
 func (c *ReaderCheckoutsClient) Create(ctx context.Context, merchantCode string, readerID string, body ReaderCheckoutsCreateParams) (*CreateReaderCheckoutResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v/checkout", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateReaderCheckout"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -480,7 +480,7 @@ func (c *ReaderCheckoutsClient) Create(ctx context.Context, merchantCode string,
 func (c *ReaderCheckoutsClient) Get(ctx context.Context, merchantCode string, readerID string, checkoutID string) (*GetReaderCheckoutResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v/checkout/%v", merchantCode, readerID, checkoutID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetReaderCheckout"))
+	resp, err := c.c.Call(ctx, http.MethodGet, path)
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}

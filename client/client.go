@@ -124,9 +124,8 @@ func WithBaseURL(base string) ClientOption {
 }
 
 type request struct {
-	httpClient  *http.Client
-	req         *http.Request
-	operationID string
+	httpClient *http.Client
+	req        *http.Request
 }
 
 // Call executes an API call. Use [RequestOption]s to configure the request.
@@ -149,21 +148,7 @@ func (c *Client) Call(
 		}
 	}
 
-	resp, err := r.httpClient.Do(r.req)
-	if err != nil {
-		return nil, err
-	}
-
-	c.logDeprecation(ctx, r.operationID, resp.Header)
-	return resp, nil
-}
-
-// WithOperationID identifies a generated operation without including request parameters.
-func WithOperationID(id string) RequestOption {
-	return func(r *request) error {
-		r.operationID = id
-		return nil
-	}
+	return c.do(r.httpClient, r.req)
 }
 
 // NewRequest returns a new [http.Request] given a method, URL, and
@@ -201,11 +186,16 @@ func (c *Client) NewRequest(
 // policy (such as redirects, cookies, auth) as configured on the
 // HTTP client.
 func (c *Client) Do(req *http.Request) (*http.Response, error) {
-	resp, err := c.client.Do(req)
+	return c.do(c.client, req)
+}
+
+func (c *Client) do(httpClient *http.Client, req *http.Request) (*http.Response, error) {
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
 
+	c.logDeprecation(req.Context(), resp.Header)
 	return resp, nil
 }
 

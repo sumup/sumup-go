@@ -222,7 +222,7 @@ func NewMembersClient(c *client.Client) *MembersClient {
 func (c *MembersClient) List(ctx context.Context, merchantCode string, params MembersListParams) (*MembersListResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/members", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListMerchantMembers"), client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -255,7 +255,7 @@ func (c *MembersClient) List(ctx context.Context, merchantCode string, params Me
 func (c *MembersClient) Create(ctx context.Context, merchantCode string, body MembersCreateParams) (*Member, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/members", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateMerchantMember"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -289,7 +289,7 @@ func (c *MembersClient) Create(ctx context.Context, merchantCode string, body Me
 func (c *MembersClient) Delete(ctx context.Context, merchantCode string, memberID string) error {
 	path := fmt.Sprintf("/v0.1/merchants/%v/members/%v", merchantCode, memberID)
 
-	resp, err := c.c.Call(ctx, http.MethodDelete, path, client.WithOperationID("DeleteMerchantMember"))
+	resp, err := c.c.Call(ctx, http.MethodDelete, path)
 	if err != nil {
 		return fmt.Errorf("call %s %s: %w", http.MethodDelete, path, err)
 	}
@@ -315,7 +315,7 @@ func (c *MembersClient) Delete(ctx context.Context, merchantCode string, memberI
 func (c *MembersClient) Get(ctx context.Context, merchantCode string, memberID string) (*Member, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/members/%v", merchantCode, memberID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetMerchantMember"))
+	resp, err := c.c.Call(ctx, http.MethodGet, path)
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -348,7 +348,7 @@ func (c *MembersClient) Get(ctx context.Context, merchantCode string, memberID s
 func (c *MembersClient) Update(ctx context.Context, merchantCode string, memberID string, body MembersUpdateParams) (*Member, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/members/%v", merchantCode, memberID)
 
-	resp, err := c.c.Call(ctx, http.MethodPut, path, client.WithOperationID("UpdateMerchantMember"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPut, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPut, path, err)
 	}

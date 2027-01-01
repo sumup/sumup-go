@@ -1002,7 +1002,7 @@ func NewSalesClient(c *client.Client) *SalesClient {
 func (c *SalesClient) Search(ctx context.Context, merchantCode string, body SalesSearchParams) (*SaleSearchResponse, error) {
 	path := fmt.Sprintf("/v1.0/merchants/%v/sales/search", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("SearchSalesV10"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -1043,7 +1043,7 @@ func (c *SalesClient) Search(ctx context.Context, merchantCode string, body Sale
 func (c *SalesClient) List(ctx context.Context, merchantCode string, params SalesListParams) (*SalePage, error) {
 	path := fmt.Sprintf("/v1.0/merchants/%v/sales", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListSalesV10"), client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -1081,7 +1081,7 @@ func (c *SalesClient) List(ctx context.Context, merchantCode string, params Sale
 func (c *SalesClient) Get(ctx context.Context, merchantCode string, saleID string) (*Sale, error) {
 	path := fmt.Sprintf("/v1.0/merchants/%v/sales/%v", merchantCode, saleID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetSaleV10"))
+	resp, err := c.c.Call(ctx, http.MethodGet, path)
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}

@@ -60,9 +60,8 @@ func TestWithLogger(t *testing.T) {
 		t.Fatalf("unexpected logs: %s", logs)
 	}
 	for _, field := range []string{
-		`"msg":"sumup.api.deprecation"`,
+		`"msg":"SumUp API deprecation notice"`,
 		`"level":"WARN"`,
-		`"operation":"GetCheckout"`,
 		`"deprecated_at":"2027-01-01T00:00:00Z"`,
 		`"successor_version":"/v2"`,
 		`"documentation":"/guide"`,

@@ -27,7 +27,6 @@ type Parameter struct {
 
 // Method describes a client method. Methods map one-to-one to OpenAPI operations.
 type Method struct {
-	OperationID    string
 	Description    string
 	HTTPMethod     string
 	FunctionName   string
@@ -235,7 +234,6 @@ func (b *Builder) operationToMethod(tagName, method, path string, o *v3.Operatio
 	)
 
 	return &Method{
-		OperationID:    o.OperationId,
 		Description:    operationGodoc(methodName, o),
 		HTTPMethod:     httpMethod(method),
 		FunctionName:   methodName,

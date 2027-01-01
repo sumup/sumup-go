@@ -137,7 +137,7 @@ func NewReaderSettingsClient(c *client.Client) *ReaderSettingsClient {
 func (c *ReaderSettingsClient) Get(ctx context.Context, merchantCode string, readerID string) (*GetReaderSettingsResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v/settings", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetReaderSettings"))
+	resp, err := c.c.Call(ctx, http.MethodGet, path)
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -179,7 +179,7 @@ func (c *ReaderSettingsClient) Get(ctx context.Context, merchantCode string, rea
 func (c *ReaderSettingsClient) Update(ctx context.Context, merchantCode string, readerID string, body ReaderSettingsUpdateParams) (*UpdateReaderSettingsResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/readers/%v/settings", merchantCode, readerID)
 
-	resp, err := c.c.Call(ctx, http.MethodPatch, path, client.WithOperationID("UpdateReaderSettings"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPatch, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPatch, path, err)
 	}

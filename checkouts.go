@@ -791,7 +791,7 @@ func NewCheckoutsClient(c *client.Client) *CheckoutsClient {
 func (c *CheckoutsClient) List(ctx context.Context, params CheckoutsListParams) (*CheckoutsListResponse, error) {
 	path := fmt.Sprintf("/v0.1/checkouts")
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListCheckouts"), client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -828,7 +828,7 @@ func (c *CheckoutsClient) List(ctx context.Context, params CheckoutsListParams) 
 func (c *CheckoutsClient) Create(ctx context.Context, body CheckoutsCreateParams) (*Checkout, error) {
 	path := fmt.Sprintf("/v0.1/checkouts")
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateCheckout"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -870,7 +870,7 @@ func (c *CheckoutsClient) Create(ctx context.Context, body CheckoutsCreateParams
 func (c *CheckoutsClient) CreateApplePaySession(ctx context.Context, checkoutID string, body CheckoutsCreateApplePaySessionParams) (*CheckoutsCreateApplePaySessionResponse, error) {
 	path := fmt.Sprintf("/v0.2/checkouts/%v/apple-pay-session", checkoutID)
 
-	resp, err := c.c.Call(ctx, http.MethodPut, path, client.WithOperationID("CreateApplePaySession"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPut, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPut, path, err)
 	}
@@ -902,7 +902,7 @@ func (c *CheckoutsClient) CreateApplePaySession(ctx context.Context, checkoutID 
 func (c *CheckoutsClient) ListAvailablePaymentMethods(ctx context.Context, merchantCode string, params CheckoutsListAvailablePaymentMethodsParams) (*CheckoutsListAvailablePaymentMethodsResponse, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/payment-methods", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetPaymentMethods"), client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -930,7 +930,7 @@ func (c *CheckoutsClient) ListAvailablePaymentMethods(ctx context.Context, merch
 func (c *CheckoutsClient) Deactivate(ctx context.Context, checkoutID string) (*Checkout, error) {
 	path := fmt.Sprintf("/v0.1/checkouts/%v", checkoutID)
 
-	resp, err := c.c.Call(ctx, http.MethodDelete, path, client.WithOperationID("DeactivateCheckout"))
+	resp, err := c.c.Call(ctx, http.MethodDelete, path)
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodDelete, path, err)
 	}
@@ -966,7 +966,7 @@ func (c *CheckoutsClient) Deactivate(ctx context.Context, checkoutID string) (*C
 func (c *CheckoutsClient) Get(ctx context.Context, checkoutID string) (*CheckoutSuccess, error) {
 	path := fmt.Sprintf("/v0.1/checkouts/%v", checkoutID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetCheckout"))
+	resp, err := c.c.Call(ctx, http.MethodGet, path)
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -1001,7 +1001,7 @@ func (c *CheckoutsClient) Get(ctx context.Context, checkoutID string) (*Checkout
 func (c *CheckoutsClient) Update(ctx context.Context, checkoutID string, body CheckoutsUpdateParams) (*Checkout, error) {
 	path := fmt.Sprintf("/v0.1/checkouts/%v", checkoutID)
 
-	resp, err := c.c.Call(ctx, http.MethodPatch, path, client.WithOperationID("UpdateCheckout"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPatch, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPatch, path, err)
 	}
@@ -1045,7 +1045,7 @@ func (c *CheckoutsClient) Update(ctx context.Context, checkoutID string, body Ch
 func (c *CheckoutsClient) Process(ctx context.Context, checkoutID string, body CheckoutsProcessParams) (*CheckoutsProcessResponse, error) {
 	path := fmt.Sprintf("/v0.1/checkouts/%v", checkoutID)
 
-	resp, err := c.c.Call(ctx, http.MethodPut, path, client.WithOperationID("ProcessCheckout"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPut, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPut, path, err)
 	}

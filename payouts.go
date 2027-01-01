@@ -154,7 +154,7 @@ func NewPayoutsClient(c *client.Client) *PayoutsClient {
 func (c *PayoutsClient) List(ctx context.Context, merchantCode string, params PayoutsListParams) (*FinancialPayouts, error) {
 	path := fmt.Sprintf("/v1.0/merchants/%v/payouts", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListPayoutsV1"), client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}

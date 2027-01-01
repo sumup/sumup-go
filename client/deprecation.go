@@ -12,8 +12,8 @@ import (
 
 var deprecationLink = regexp.MustCompile(`<([^<>\s]+)>\s*;\s*rel="(successor-version|deprecation)"`)
 
-func (c *Client) logDeprecation(ctx context.Context, id string, headers http.Header) {
-	if c.logger == nil || id == "" {
+func (c *Client) logDeprecation(ctx context.Context, headers http.Header) {
+	if c.logger == nil {
 		return
 	}
 	// A logger failure must never interrupt a payment or mask an API error.
@@ -39,7 +39,6 @@ func (c *Client) logDeprecation(ctx context.Context, id string, headers http.Hea
 	if len(attrs) == 0 {
 		return
 	}
-	attrs = append(attrs, slog.String("operation", id))
 	for _, link := range headers.Values("Link") {
 		for _, match := range deprecationLink.FindAllStringSubmatch(link, -1) {
 			switch match[2] {
@@ -50,5 +49,5 @@ func (c *Client) logDeprecation(ctx context.Context, id string, headers http.Hea
 			}
 		}
 	}
-	c.logger.LogAttrs(ctx, slog.LevelWarn, "sumup.api.deprecation", attrs...)
+	c.logger.LogAttrs(ctx, slog.LevelWarn, "SumUp API deprecation notice", attrs...)
 }

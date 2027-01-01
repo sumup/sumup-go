@@ -82,7 +82,7 @@ func NewTokensClient(c *client.Client) *TokensClient {
 func (c *TokensClient) Create(ctx context.Context, merchantCode string, body TokensCreateParams) (*Token, error) {
 	path := fmt.Sprintf("/v0.1/merchants/%v/tokens", merchantCode)
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateMerchantToken"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}

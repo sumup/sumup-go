@@ -178,7 +178,7 @@ func NewMembershipsClient(c *client.Client) *MembershipsClient {
 func (c *MembershipsClient) List(ctx context.Context, params MembershipsListParams) (*MembershipsListResponse, error) {
 	path := fmt.Sprintf("/v0.1/memberships")
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListMemberships"), client.WithQueryValues(params.QueryValues()))
+	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithQueryValues(params.QueryValues()))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}

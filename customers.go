@@ -116,7 +116,7 @@ func NewCustomersClient(c *client.Client) *CustomersClient {
 func (c *CustomersClient) Create(ctx context.Context, body CustomersCreateParams) (*Customer, error) {
 	path := fmt.Sprintf("/v0.1/customers")
 
-	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithOperationID("CreateCustomer"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPost, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPost, path, err)
 	}
@@ -153,7 +153,7 @@ func (c *CustomersClient) Create(ctx context.Context, body CustomersCreateParams
 func (c *CustomersClient) ListPaymentInstruments(ctx context.Context, customerID string) (*CustomersListPaymentInstrumentsResponse, error) {
 	path := fmt.Sprintf("/v0.1/customers/%v/payment-instruments", customerID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("ListPaymentInstruments"))
+	resp, err := c.c.Call(ctx, http.MethodGet, path)
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -187,7 +187,7 @@ func (c *CustomersClient) ListPaymentInstruments(ctx context.Context, customerID
 func (c *CustomersClient) Get(ctx context.Context, customerID string) (*Customer, error) {
 	path := fmt.Sprintf("/v0.1/customers/%v", customerID)
 
-	resp, err := c.c.Call(ctx, http.MethodGet, path, client.WithOperationID("GetCustomer"))
+	resp, err := c.c.Call(ctx, http.MethodGet, path)
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodGet, path, err)
 	}
@@ -224,7 +224,7 @@ func (c *CustomersClient) Get(ctx context.Context, customerID string) (*Customer
 func (c *CustomersClient) Update(ctx context.Context, customerID string, body CustomersUpdateParams) (*Customer, error) {
 	path := fmt.Sprintf("/v0.1/customers/%v", customerID)
 
-	resp, err := c.c.Call(ctx, http.MethodPut, path, client.WithOperationID("UpdateCustomer"), client.WithJSONBody(body))
+	resp, err := c.c.Call(ctx, http.MethodPut, path, client.WithJSONBody(body))
 	if err != nil {
 		return nil, fmt.Errorf("call %s %s: %w", http.MethodPut, path, err)
 	}
@@ -258,7 +258,7 @@ func (c *CustomersClient) Update(ctx context.Context, customerID string, body Cu
 func (c *CustomersClient) DeactivatePaymentInstrument(ctx context.Context, customerID string, token string) error {
 	path := fmt.Sprintf("/v0.1/customers/%v/payment-instruments/%v", customerID, token)
 
-	resp, err := c.c.Call(ctx, http.MethodDelete, path, client.WithOperationID("DeactivatePaymentInstrument"))
+	resp, err := c.c.Call(ctx, http.MethodDelete, path)
 	if err != nil {
 		return fmt.Errorf("call %s %s: %w", http.MethodDelete, path, err)
 	}
