@@ -28,15 +28,40 @@ func operationGodoc(name string, operation *v3.Operation) string {
 		fmt.Fprintf(out, "\n%s: %s", extDescription, operation.ExternalDocs.URL)
 	}
 
-	if operation.Deprecated != nil && *operation.Deprecated {
-		if notice, ok := extension.Get[string](operation.Extensions, "x-deprecation-notice"); ok {
-			fmt.Fprintf(out, "\nDeprecated: %s", notice)
-		} else {
-			fmt.Fprint(out, "\nDeprecated: this operation is deprecated")
+	if notice := deprecationNotice(operation); notice != "" {
+		// Go tooling recognizes Deprecated only at the start of a paragraph.
+		out.WriteString("\n\n")
+		if operation.Deprecated != nil && *operation.Deprecated {
+			out.WriteString("Deprecated: ")
 		}
+		out.WriteString(notice)
 	}
 
 	return formatGodoc(out.String())
+}
+
+func deprecationNotice(op *v3.Operation) string {
+	details, _ := extension.Get[map[string]string](op.Extensions, "x-deprecation")
+	var parts []string
+	if description := strings.Join(strings.Fields(details["description"]), " "); description != "" {
+		parts = append(parts, description)
+	}
+	if date := strings.TrimSpace(details["date"]); date != "" {
+		parts = append(parts, "Deprecation on "+date+".")
+	}
+	if sunset := strings.TrimSpace(details["sunset"]); sunset != "" {
+		parts = append(parts, "Sunset on "+sunset+".")
+	}
+	if successor := strings.TrimSpace(details["successor-version"]); successor != "" {
+		parts = append(parts, "Use "+successor+" instead.")
+	}
+	if documentation := strings.TrimSpace(details["documentation"]); documentation != "" {
+		parts = append(parts, "See "+documentation)
+	}
+	if len(parts) == 0 && op.Deprecated != nil && *op.Deprecated {
+		return "This operation is deprecated."
+	}
+	return strings.Join(parts, " ")
 }
 
 // operationParamsGodoc creates godoc comment for a struct representing
@@ -168,7 +193,8 @@ func writeSchemaMetainfo(out *strings.Builder, schema *base.Schema) {
 	}
 
 	if schema.Deprecated != nil && *schema.Deprecated {
-		if notice, ok := extension.Get[string](schema.Extensions, "x-deprecation-notice"); ok {
+		details, _ := extension.Get[map[string]string](schema.Extensions, "x-deprecation")
+		if notice := strings.TrimSpace(details["description"]); notice != "" {
 			fmt.Fprintf(out, "\nDeprecated: %s", notice)
 		} else {
 			fmt.Fprint(out, "\nDeprecated: this operation is deprecated")
