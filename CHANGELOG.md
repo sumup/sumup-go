@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.24.0](https://github.com/sumup/sumup-go/compare/v0.23.0...v0.24.0) (2027-01-01)
+
+
+### Features
+
+* add opt-in SDK logging for API deprecations ([#415](https://github.com/sumup/sumup-go/issues/415)) ([f8c5f76](https://github.com/sumup/sumup-go/commit/f8c5f763e6a8e6273ac5bd12066b5537dffe77c1))
+* **codegen:** generate webhook handler samples for the developer portal ([#412](https://github.com/sumup/sumup-go/issues/412)) ([ff3def5](https://github.com/sumup/sumup-go/commit/ff3def5e8bc3ebcdcca2370d00598019f3afdde4))
+* **codegen:** include deprecation details in operation docs ([#416](https://github.com/sumup/sumup-go/issues/416)) ([d510267](https://github.com/sumup/sumup-go/commit/d510267803f2a95a22469ea14147b9ecec1080aa))
+
+
+### Chores
+
+* **codegen:** use x-deprecation for deprecation guidance ([#418](https://github.com/sumup/sumup-go/issues/418)) ([cd7c411](https://github.com/sumup/sumup-go/commit/cd7c411c42dbf8d3244d6f8b49feafba40b5c188))
+* **deps:** bump github.com/pb33f/libopenapi from 0.45.1 to 0.45.2 in /internal/cmd/codegen ([#398](https://github.com/sumup/sumup-go/issues/398)) ([a1bddb0](https://github.com/sumup/sumup-go/commit/a1bddb000ef42bf5995caa13377bed2f5a35b5b2))
+* **deps:** bump github.com/pb33f/libopenapi from 0.45.2 to 0.45.4 in /internal/cmd/codegen ([#404](https://github.com/sumup/sumup-go/issues/404)) ([bf8163b](https://github.com/sumup/sumup-go/commit/bf8163ba8eaed760170e5bdf1ec3e1f8cbf240d8))
+* **deps:** bump github.com/pb33f/libopenapi from 0.45.4 to 0.46.0 in /internal/cmd/codegen ([#410](https://github.com/sumup/sumup-go/issues/410)) ([3b3ef68](https://github.com/sumup/sumup-go/commit/3b3ef68cd36d4ef8dab898107c2ba840643b025b))
+* **deps:** bump github/codeql-action/upload-sarif from 4.39.5 to 4.39.6 ([#401](https://github.com/sumup/sumup-go/issues/401)) ([dcb5475](https://github.com/sumup/sumup-go/commit/dcb5475c8b395e23c986b99abf07093dadb268b8))
+* **deps:** bump github/codeql-action/upload-sarif from 4.39.6 to 4.39.7 ([#407](https://github.com/sumup/sumup-go/issues/407)) ([30b242b](https://github.com/sumup/sumup-go/commit/30b242b57a04a1c1a562884fa955c663725f31fe))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([#403](https://github.com/sumup/sumup-go/issues/403)) ([68a4d14](https://github.com/sumup/sumup-go/commit/68a4d14a3575b7fd1ed64a50223b424475889f68))
+* **deps:** bump googleapis/release-please-action from 5.0.2 to 5.0.4 ([#409](https://github.com/sumup/sumup-go/issues/409)) ([5c5d64c](https://github.com/sumup/sumup-go/commit/5c5d64cd0822f81de1344695a70b417cef29a67b))
+* **deps:** bump reviewdog/action-actionlint from 1.84.1 to 1.85.0 ([#397](https://github.com/sumup/sumup-go/issues/397)) ([275f5cb](https://github.com/sumup/sumup-go/commit/275f5cb0bfe0114bae7d7998b0fd3932166058a6))
+* **deps:** bump reviewdog/action-actionlint from 1.85.0 to 1.85.1 ([#402](https://github.com/sumup/sumup-go/issues/402)) ([3b66e7a](https://github.com/sumup/sumup-go/commit/3b66e7a68a7573e3bb9a6db90541d31b3d50d372))
+* **deps:** bump reviewdog/action-actionlint from 1.85.1 to 1.85.3 ([#408](https://github.com/sumup/sumup-go/issues/408)) ([73de7f5](https://github.com/sumup/sumup-go/commit/73de7f530bd194fcebacbfbc06bd1c273aef2431))
+* synced file(s) with sumup/apis ([#395](https://github.com/sumup/sumup-go/issues/395)) ([b957c71](https://github.com/sumup/sumup-go/commit/b957c71bff2006c84003448aa5d3bf0bbe0a9820))
+* synced file(s) with sumup/apis ([#399](https://github.com/sumup/sumup-go/issues/399)) ([86ddd84](https://github.com/sumup/sumup-go/commit/86ddd8405eafad1dc2080d2d86eb10b509251de0))
+* synced file(s) with sumup/apis ([#411](https://github.com/sumup/sumup-go/issues/411)) ([28a41d3](https://github.com/sumup/sumup-go/commit/28a41d3a89f7200b51af7c19d9e7820b3fdd077a))
+* synced file(s) with sumup/apis ([#414](https://github.com/sumup/sumup-go/issues/414)) ([e49c7e6](https://github.com/sumup/sumup-go/commit/e49c7e651b6dcfa9c12c749fd26dd4c95dbffb34))
+
+
+### Documentation
+
+* **codegen:** remove Dashboard instructions from webhook samples ([#413](https://github.com/sumup/sumup-go/issues/413)) ([0926cf6](https://github.com/sumup/sumup-go/commit/0926cf69a880042464e989dbfd34b0206a313ed3))
+* update developer links for API keys ([#405](https://github.com/sumup/sumup-go/issues/405)) ([df0ad85](https://github.com/sumup/sumup-go/commit/df0ad85c2cddf0197dbbd42c3397eb5d6bd66756))
+* update guide paths for API keys ([#406](https://github.com/sumup/sumup-go/issues/406)) ([720235b](https://github.com/sumup/sumup-go/commit/720235bf7f77c2f889f8feea218988b7267bceb5))
+
 ## [0.23.0](https://github.com/sumup/sumup-go/compare/v0.22.2...v0.23.0) (2026-12-09)
 
 
