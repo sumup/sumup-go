@@ -6030,9 +6030,9 @@ Business address of the merchant.
 ```go
 type ReceiptMerchantDataMerchantProfileAddress struct {
     // First line of the merchant address.
-    AddressLine1 *string `json:"address_line_1,omitempty"`
+    AddressLine1 *string `json:"address_line1,omitempty"`
     // Second line of the merchant address.
-    AddressLine2 *string `json:"address_line_2,omitempty"`
+    AddressLine2 *string `json:"address_line2,omitempty"`
     // City of the merchant address.
     City *string `json:"city,omitempty"`
     // Two-letter ISO 3166-1 alpha-2 country code of the merchant address.
