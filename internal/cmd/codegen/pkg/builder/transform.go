@@ -681,7 +681,7 @@ func (b *Builder) createFields(properties *orderedmap.Map[string, *base.SchemaPr
 
 		optional := !slices.Contains(required, property)
 
-		tags := []string{strcase.ToSnake(property)}
+		tags := []string{property}
 		if optional {
 			tags = append(tags, "omitempty")
 		}
